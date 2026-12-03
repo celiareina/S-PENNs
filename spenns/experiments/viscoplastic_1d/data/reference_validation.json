@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "scope": "Numerical integrity and consistency with the retained solver equations.",
+  "trajectory_count": 150,
+  "stored_steps": 302,
+  "cells": 29,
+  "nodes": 30,
+  "duration": 0.0002,
+  "nominal_dt": 6.644518272425249e-07,
+  "final_dt": 6.644518272425233e-07,
+  "cfl_dt": 6.645683528685736e-07,
+  "uniform_time_grid": true,
+  "material_parameters": {
+    "E": 210000000000.0,
+    "rho": 7800.0,
+    "sigY": 250000000.0,
+    "eta": 80000000.0,
+    "nexp": 1.0,
+    "c": 100000.0
+  },
+  "dataset_sha256": "a71eef0a7a99ad2f2f43dffb0ebcb3cc96798fd3015a5054b6612a76654e7536",
+  "protocol_sha256": "0231384222ac1ccdd1b366bf78ec266250f99d78f8d9ebc3d94e1bc213afb6ed",
+  "validator_sha256": "674459e028791513d93f99aae1895f0114ef56fc821423c5bf39dc443286bef9",
+  "minimum_plastic_work_increment": 0.0,
+  "temperature_range_K": [
+    298.0,
+    500.0024225492224
+  ],
+  "heat_capacity_definition": "volumetric",
+  "heat_capacity_units": "J m^-3 K^-1",
+  "temperature_note": "Synthetic benchmark with theta_dot = sigma * eps_vp_dot / c; c is the volumetric heat capacity, so no additional density factor is required.",
+  "finite_reference_fields": true,
+  "final_right_displacement": 0.0,
+  "loading_samples_including_initial": 134,
+  "hold_samples": 34,
+  "unloading_samples": 134,
+  "time_step_convergence": "Assessed separately; satisfying the discrete equations does not prove convergence."
+}

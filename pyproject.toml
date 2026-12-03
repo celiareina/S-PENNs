@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spenns"
+version = "0.1.0"
+description = "S-PENN uncertainty quantification and inverse-problem experiments."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "chex",
+  "flax",
+  "jax",
+  "matplotlib",
+  "numpy",
+  "optax",
+  "scipy",
+  "tqdm",
+]
+
+[project.optional-dependencies]
+dev = [
+  "ruff",
+]
+inverse-neuraluq = [
+  "tensorflow",
+  "tensorflow-probability",
+]
+
+[project.scripts]
+spenns-run-uq = "spenns.run_uq:main"
+spenns-score = "spenns.uq.scoring:main"
+spenns-plot = "spenns.plot.__main__:main"
+spenns-inverse = "spenns.experiments.inverse.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["spenns", "spenns.*"]
+
+[tool.setuptools.package-data]
+"spenns.experiments.nonlinear_oscillator.data" = ["dataset.txt", "reference_manifest.json", "preparation.json", "split_indices.npz"]
+"spenns.experiments.chemical_motor.data" = ["dataset.npy", "split_indices.npz"]
+"spenns.experiments.viscoplastic_1d.data" = ["*.npz", "*.json", "evaluation/119cells_120nodes/*"]
+"spenns.experiments.viscoplastic_2d.data" = ["perforated_32x12/*", "perforated_64x24/*"]
+"spenns.experiments.inverse.ko" = ["data/KO_train.mat"]
+"spenns.experiments.inverse.kdv" = ["data/kdv_train.mat"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]

@@ -1,0 +1,1 @@
+spenns/experiments/viscoplastic_1d/data/evaluation/119cells_120nodes/perzyna_data.npz filter=lfs diff=lfs merge=lfs -text

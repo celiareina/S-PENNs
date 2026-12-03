@@ -1,0 +1,1948 @@
+{
+  "schema": "antiplane_perzyna_perforated_v1",
+  "state_convention": {
+    "state": [
+      "u",
+      "p",
+      "eps_vp",
+      "theta"
+    ],
+    "displacement": "out_of_plane",
+    "momentum": "canonical_nodal",
+    "plastic_strain": "tensor_xz_yz",
+    "temperature": "absolute_kelvin"
+  },
+  "status": "complete",
+  "config": {
+    "angular_cells": 32,
+    "radial_cells": 12,
+    "radial_grading": 1.5,
+    "length": 0.1,
+    "hole_radius_ratio": 0.15,
+    "end_time": 0.00024,
+    "dt": 1.25e-07,
+    "output_dt": 4e-06,
+    "rest_time": 8e-06,
+    "rise_time": 8.8e-05,
+    "hold_time": 8e-06,
+    "delay": 2.4e-05,
+    "nominal_shear_yield_ratio": 0.8,
+    "amplitude_min": 1.1,
+    "amplitude_max": 1.3,
+    "seed": 24,
+    "material": {
+      "rho": 7800.0,
+      "shear_modulus": 80769230769.23077,
+      "yield_stress": 144337567.29740644,
+      "viscosity": 26666666.666666668,
+      "heat_capacity": 100000.0,
+      "reference_temperature": 298.0
+    }
+  },
+  "splits": {
+    "train": [
+      71,
+      2,
+      90,
+      106,
+      10,
+      45,
+      49,
+      85,
+      40,
+      58,
+      72,
+      32,
+      77,
+      94,
+      31,
+      13,
+      23,
+      70,
+      46,
+      109,
+      88,
+      103,
+      51,
+      4,
+      65,
+      68,
+      26,
+      80,
+      107,
+      30,
+      61,
+      76,
+      91,
+      75,
+      66,
+      102,
+      12,
+      100,
+      108,
+      20,
+      104,
+      95,
+      3,
+      97,
+      27,
+      29,
+      48,
+      56,
+      5,
+      87,
+      25,
+      24,
+      50,
+      89,
+      39,
+      9,
+      34,
+      73,
+      92,
+      33,
+      28,
+      52,
+      86,
+      42,
+      44,
+      78,
+      96,
+      84,
+      54,
+      37
+    ],
+    "validation": [
+      15,
+      83,
+      53,
+      18,
+      59,
+      17,
+      6,
+      1,
+      63,
+      38
+    ],
+    "calibration": [
+      36,
+      93,
+      19,
+      99,
+      105,
+      7,
+      8,
+      62,
+      82,
+      11,
+      41,
+      67,
+      22,
+      47,
+      69,
+      74,
+      79,
+      55,
+      98,
+      21
+    ],
+    "test": [
+      43,
+      81,
+      35,
+      0,
+      64,
+      14,
+      57,
+      16,
+      101,
+      60
+    ]
+  },
+  "included_splits": [
+    "train",
+    "validation",
+    "calibration",
+    "test"
+  ],
+  "amplitudes": [
+    [
+      0.001178764369969325,
+      0.0011939093741692812
+    ],
+    [
+      0.001228191134736553,
+      0.0012143745401446695
+    ],
+    [
+      0.0012260631260641404,
+      0.0012271700223294608
+    ],
+    [
+      0.0012887195543715903,
+      0.0011294651013879081
+    ],
+    [
+      0.0012621043103912184,
+      0.00127785252192458
+    ],
+    [
+      0.001255975179915962,
+      0.0011948693842564737
+    ],
+    [
+      0.001302637075524924,
+      0.0011182478812953743
+    ],
+    [
+      0.0012743290694488619,
+      0.0012337128363686647
+    ],
+    [
+      0.0011203054874979392,
+      0.0011791951299091957
+    ],
+    [
+      0.001188469784961408,
+      0.0011475834446382414
+    ],
+    [
+      0.00124191168885084,
+      0.0012007963517745683
+    ],
+    [
+      0.0012567120787990867,
+      0.001187087770407387
+    ],
+    [
+      0.0011229448343996736,
+      0.001256690863968796
+    ],
+    [
+      0.0012601977576782214,
+      0.0011285986264752002
+    ],
+    [
+      0.0012060978237909865,
+      0.0012040241873756464
+    ],
+    [
+      0.0012969603041577125,
+      0.0012328418468991681
+    ],
+    [
+      0.0011741493008946171,
+      0.0012900369981554691
+    ],
+    [
+      0.0011774271233852532,
+      0.0012588484357696583
+    ],
+    [
+      0.0011501267724351,
+      0.0011554832435074806
+    ],
+    [
+      0.0011414551093742828,
+      0.0012779457478584706
+    ],
+    [
+      0.0011507502090720206,
+      0.0011655454168822963
+    ],
+    [
+      0.0011529532613730245,
+      0.0012743130970128413
+    ],
+    [
+      0.0012134806907899837,
+      0.0011541135432046497
+    ],
+    [
+      0.0012950906234489704,
+      0.001276809332351761
+    ],
+    [
+      0.0011747910099029544,
+      0.0011792566431055936
+    ],
+    [
+      0.0011326874133270033,
+      0.0011314179993804625
+    ],
+    [
+      0.0012572035356775552,
+      0.001279256939761484
+    ],
+    [
+      0.001250970434334735,
+      0.0011628049686992668
+    ],
+    [
+      0.0012837697643533785,
+      0.001161170735389574
+    ],
+    [
+      0.0011637388105556732,
+      0.0012458501297582978
+    ],
+    [
+      0.0011617996249242246,
+      0.0012716130707578998
+    ],
+    [
+      0.0011777154623741886,
+      0.0012838544784663359
+    ],
+    [
+      0.001284502485531875,
+      0.0012312819880662153
+    ],
+    [
+      0.0012891866170725561,
+      0.0012421152081820584
+    ],
+    [
+      0.0011812560537593142,
+      0.0011691227383559346
+    ],
+    [
+      0.001269836184276033,
+      0.0011406416893460355
+    ],
+    [
+      0.0012596957898536685,
+      0.0012227772643040903
+    ],
+    [
+      0.0011193827569922945,
+      0.0011549367838311442
+    ],
+    [
+      0.0012124559869953948,
+      0.0011587672920441228
+    ],
+    [
+      0.0012505240956501374,
+      0.0012605768662260531
+    ],
+    [
+      0.001308588191005992,
+      0.001292727201456242
+    ],
+    [
+      0.0012379351987416983,
+      0.0012461145359697347
+    ],
+    [
+      0.0012555092112420134,
+      0.001134941852318275
+    ],
+    [
+      0.0011289787878570334,
+      0.0012914176042919119
+    ],
+    [
+      0.0012800218048970283,
+      0.0012023961470288478
+    ],
+    [
+      0.0011576977102441496,
+      0.001130053977472825
+    ],
+    [
+      0.001266467708459652,
+      0.001175017715373135
+    ],
+    [
+      0.0012360516851781988,
+      0.0011933749183003918
+    ],
+    [
+      0.0012008826784278908,
+      0.00119870947752109
+    ],
+    [
+      0.0011716062311865369,
+      0.0012362319325852729
+    ],
+    [
+      0.0012180792918299146,
+      0.0011410579809860704
+    ],
+    [
+      0.001264093278959454,
+      0.0012776164579447946
+    ],
+    [
+      0.001220223922286999,
+      0.0012546049645321402
+    ],
+    [
+      0.0012512605122657443,
+      0.0012334609195185856
+    ],
+    [
+      0.0011693600749755385,
+      0.0011921328414607399
+    ],
+    [
+      0.0011830635842786292,
+      0.0011868592410880707
+    ],
+    [
+      0.0011992621938555345,
+      0.0011792028375907863
+    ],
+    [
+      0.0011270829271943356,
+      0.0011681662348635993
+    ],
+    [
+      0.0012450095123262622,
+      0.0011868068036430014
+    ],
+    [
+      0.0012646832558034999,
+      0.00129141513758769
+    ],
+    [
+      0.00118889454918539,
+      0.0011940264739785482
+    ],
+    [
+      0.0011595664886431733,
+      0.0011366156578304278
+    ],
+    [
+      0.0012220713459854884,
+      0.0012871306068059677
+    ],
+    [
+      0.001269855051134744,
+      0.00119767890423263
+    ],
+    [
+      0.0012076291093252032,
+      0.0012043235670150274
+    ],
+    [
+      0.0012218441649712957,
+      0.0011166685091858228
+    ],
+    [
+      0.0012290875871375287,
+      0.0011598436224857943
+    ],
+    [
+      0.0011437342901190711,
+      0.0011289026310903052
+    ],
+    [
+      0.0013106527724144374,
+      0.001285677555714496
+    ],
+    [
+      0.0012396076949563785,
+      0.0011170622622734463
+    ],
+    [
+      0.0011880638155058443,
+      0.0012416495386781156
+    ],
+    [
+      0.00113533724894827,
+      0.0012332154094933927
+    ],
+    [
+      0.0011564352259142879,
+      0.0013014218741217067
+    ],
+    [
+      0.001179551740259643,
+      0.0011364938531313055
+    ],
+    [
+      0.0011183477914768634,
+      0.00114817738945594
+    ],
+    [
+      0.00125508975242119,
+      0.0011433359434799687
+    ],
+    [
+      0.0011985435934527672,
+      0.0011805814122244451
+    ],
+    [
+      0.0012992656565501042,
+      0.0012937199103666749
+    ],
+    [
+      0.0011887355252219749,
+      0.001183861643874134
+    ],
+    [
+      0.001219221810482594,
+      0.001298222609998546
+    ],
+    [
+      0.0012908490211413198,
+      0.0011424922504381983
+    ],
+    [
+      0.0012820845402459423,
+      0.0012670016752325103
+    ],
+    [
+      0.001239147151906836,
+      0.0012560374322452123
+    ],
+    [
+      0.001214469508570193,
+      0.0012490315462914247
+    ],
+    [
+      0.0012306176250004009,
+      0.0012338550871410384
+    ],
+    [
+      0.001262161250812,
+      0.001243788515788086
+    ],
+    [
+      0.0011536636430774492,
+      0.0011963359200586345
+    ],
+    [
+      0.0012690367308782866,
+      0.0011780911203503805
+    ],
+    [
+      0.001188819050931683,
+      0.0011908418505404365
+    ],
+    [
+      0.001124119372918726,
+      0.0012068555457303044
+    ],
+    [
+      0.0012866396897623122,
+      0.0011681871451380689
+    ],
+    [
+      0.0013003467337548008,
+      0.0011844165056355258
+    ],
+    [
+      0.0011789948008357409,
+      0.0011329677999067063
+    ],
+    [
+      0.0011434320718206482,
+      0.0011399476829707584
+    ],
+    [
+      0.0011844858044695009,
+      0.0012533899711175437
+    ],
+    [
+      0.001164084449873898,
+      0.0011702048400938924
+    ],
+    [
+      0.00111651564858392,
+      0.0012032268192109757
+    ],
+    [
+      0.0011151345772816429,
+      0.001115646645466192
+    ],
+    [
+      0.0012664306147512655,
+      0.0012780778744473367
+    ],
+    [
+      0.0011731335489309357,
+      0.0012268763285527226
+    ],
+    [
+      0.001141129722797195,
+      0.0012871601750365635
+    ],
+    [
+      0.0012832001021790816,
+      0.0012561375951668
+    ],
+    [
+      0.001174094017771104,
+      0.0012288772183104966
+    ],
+    [
+      0.001242167260750133,
+      0.001305696853120731
+    ],
+    [
+      0.0011347827803365354,
+      0.001300854890892804
+    ],
+    [
+      0.0011894394443170767,
+      0.0012507412655415457
+    ],
+    [
+      0.0011325224040197096,
+      0.0011936450564004678
+    ],
+    [
+      0.0011878484117505024,
+      0.0013134367351785737
+    ],
+    [
+      0.001121045295114166,
+      0.0011600464709126358
+    ],
+    [
+      0.0013044365017396318,
+      0.0012891328574777127
+    ]
+  ],
+  "cases": [
+    {
+      "index": 0,
+      "file": "case_000.npz",
+      "sha256": "34cf62f7f35ce691198fb014f110bc595a66df82d829c5974d5446f43d5c033d",
+      "energy_work_relative_error": 2.5876533521939784e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0031523232895479198,
+      "maximum_viscoplastic_strain": 0.00011118885322277429,
+      "plastic_active_fraction": 0.3138020833333333,
+      "plastic_active_area_fraction": 0.16370233586452532,
+      "maximum_temperature_rise": 0.5014951348302361
+    },
+    {
+      "index": 1,
+      "file": "case_001.npz",
+      "sha256": "b2e556708f37b3b470568648e366ffd2d08e40eca4bc8b4e9ff744fbef36ea2e",
+      "energy_work_relative_error": 2.5925150445905984e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032523992201588317,
+      "maximum_viscoplastic_strain": 0.00012111170732679174,
+      "plastic_active_fraction": 0.359375,
+      "plastic_active_area_fraction": 0.21436902850134157,
+      "maximum_temperature_rise": 0.5600729949583751
+    },
+    {
+      "index": 2,
+      "file": "case_002.npz",
+      "sha256": "0ce18416b4dc871b35c0a1551508aa3c8862e62b129f14b18cd30a0267df80fb",
+      "energy_work_relative_error": 2.5921816207552412e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003264999983403011,
+      "maximum_viscoplastic_strain": 0.0001223804164484353,
+      "plastic_active_fraction": 0.3619791666666667,
+      "plastic_active_area_fraction": 0.21908156077914662,
+      "maximum_temperature_rise": 0.5677995036185735
+    },
+    {
+      "index": 3,
+      "file": "case_003.npz",
+      "sha256": "2ef120cfbb38e85df72f176b010ffd1c962fec49fc02ee09aad8ecb2efe2b7d4",
+      "energy_work_relative_error": 2.599437183967995e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003239038695341454,
+      "maximum_viscoplastic_strain": 0.00011985228400868753,
+      "plastic_active_fraction": 0.3463541666666667,
+      "plastic_active_area_fraction": 0.19495181459469293,
+      "maximum_temperature_rise": 0.5521304706158503
+    },
+    {
+      "index": 4,
+      "file": "case_004.npz",
+      "sha256": "8726d463a371dff0e538bfed2afa716e82b2fc1458af1302f664c71e3b218df5",
+      "energy_work_relative_error": 2.6067170372635093e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003382294567969733,
+      "maximum_viscoplastic_strain": 0.00013444527432946005,
+      "plastic_active_fraction": 0.4713541666666667,
+      "plastic_active_area_fraction": 0.40031026149379895,
+      "maximum_temperature_rise": 0.6430738186670624
+    },
+    {
+      "index": 5,
+      "file": "case_005.npz",
+      "sha256": "8802c171c1cd14a2920fd5c9380f37589ee5ed4a3e5414db1780b485d42dc370",
+      "energy_work_relative_error": 2.5958479226141183e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032703645752205058,
+      "maximum_viscoplastic_strain": 0.00012294132530640364,
+      "plastic_active_fraction": 0.3697916666666667,
+      "plastic_active_area_fraction": 0.22239486859853055,
+      "maximum_temperature_rise": 0.5710812317174714
+    },
+    {
+      "index": 6,
+      "file": "case_006.npz",
+      "sha256": "bac3429c924fbf5fe7412f7b2a26ffa99309739d3d84a4493dbc5886999b1ece",
+      "energy_work_relative_error": 2.6019118895169023e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003246231574954225,
+      "maximum_viscoplastic_strain": 0.00012060295692676014,
+      "plastic_active_fraction": 0.3489583333333333,
+      "plastic_active_area_fraction": 0.1987936715307498,
+      "maximum_temperature_rise": 0.5565918498031692
+    },
+    {
+      "index": 7,
+      "file": "case_007.npz",
+      "sha256": "8ffd2bf7d524f426af21c2a496012ed895417ca2f8f85a948b959cde344455b2",
+      "energy_work_relative_error": 2.5998756878301715e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0033462246012250104,
+      "maximum_viscoplastic_strain": 0.00013062471680251977,
+      "plastic_active_fraction": 0.4244791666666667,
+      "plastic_active_area_fraction": 0.3160664787937343,
+      "maximum_temperature_rise": 0.6185778052698083
+    },
+    {
+      "index": 8,
+      "file": "case_008.npz",
+      "sha256": "a99941e5fdf8deedc94db32b3226feb023fcd29f6751e0007ed386b29efb4418",
+      "energy_work_relative_error": 2.6407814930542718e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0030533659638901215,
+      "maximum_viscoplastic_strain": 0.00010181556827048981,
+      "plastic_active_fraction": 0.2734375,
+      "plastic_active_area_fraction": 0.1266575371167268,
+      "maximum_temperature_rise": 0.44779402930100787
+    },
+    {
+      "index": 9,
+      "file": "case_009.npz",
+      "sha256": "7aa7f797fae36aa88f2b19b74824914eea695c4fc7a384324ede17a6caf9ef02",
+      "energy_work_relative_error": 2.58977261524198e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0031097925415274805,
+      "maximum_viscoplastic_strain": 0.00010683714333900505,
+      "plastic_active_fraction": 0.2890625,
+      "plastic_active_area_fraction": 0.1400757870548225,
+      "maximum_temperature_rise": 0.4758667296677004
+    },
+    {
+      "index": 10,
+      "file": "case_010.npz",
+      "sha256": "17738afdd71413c5226abefa20714bf36b11e4b1d84c9a9c0f345616bb66d4ce",
+      "energy_work_relative_error": 2.5939904012440405e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003256391717372816,
+      "maximum_viscoplastic_strain": 0.0001215225082958322,
+      "plastic_active_fraction": 0.3606770833333333,
+      "plastic_active_area_fraction": 0.2148668304670836,
+      "maximum_temperature_rise": 0.5625037118075511
+    },
+    {
+      "index": 11,
+      "file": "case_011.npz",
+      "sha256": "8a5707f65331c4e37e6bcbd08a6b3fef3cf493ffe525ea3a2c6b59983b3ae035",
+      "energy_work_relative_error": 2.5954313812457014e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032618555697497887,
+      "maximum_viscoplastic_strain": 0.00012208624460734494,
+      "plastic_active_fraction": 0.3658854166666667,
+      "plastic_active_area_fraction": 0.21896152059770982,
+      "maximum_temperature_rise": 0.5658606868764764
+    },
+    {
+      "index": 12,
+      "file": "case_012.npz",
+      "sha256": "9992aa29c5f83f262183d76a318065335dccb568cbb8eae9acd09a464e3aaac4",
+      "energy_work_relative_error": 2.725162978091329e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003171490915826141,
+      "maximum_viscoplastic_strain": 0.00011384080485961185,
+      "plastic_active_fraction": 0.3216145833333333,
+      "plastic_active_area_fraction": 0.17077977799437022,
+      "maximum_temperature_rise": 0.5169892565959344
+    },
+    {
+      "index": 13,
+      "file": "case_013.npz",
+      "sha256": "6b4465995cc008a6637a8e494daf8c6556621acb9930ef1321eb5175cc28e3ed",
+      "energy_work_relative_error": 2.5964140432647926e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0031947928890843414,
+      "maximum_viscoplastic_strain": 0.00011538144896758177,
+      "plastic_active_fraction": 0.3307291666666667,
+      "plastic_active_area_fraction": 0.17691152325891918,
+      "maximum_temperature_rise": 0.5254896540379832
+    },
+    {
+      "index": 14,
+      "file": "case_014.npz",
+      "sha256": "0b7c40a1c42195c8a8cad8f54be9cfcfe9c7533e8291ab7dac3aab7cbfad1302",
+      "energy_work_relative_error": 2.5904147868851925e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003206158380563282,
+      "maximum_viscoplastic_strain": 0.00011645498734242621,
+      "plastic_active_fraction": 0.3333333333333333,
+      "plastic_active_area_fraction": 0.1857557305048052,
+      "maximum_temperature_rise": 0.5321500183447938
+    },
+    {
+      "index": 15,
+      "file": "case_015.npz",
+      "sha256": "9b809b4d1cabd32c178d42b690161fad5329f2adfda8933a19b4a18d4ee39054",
+      "energy_work_relative_error": 2.6079013210850743e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003379465127817325,
+      "maximum_viscoplastic_strain": 0.00013401893952259844,
+      "plastic_active_fraction": 0.4583333333333333,
+      "plastic_active_area_fraction": 0.3834821909745323,
+      "maximum_temperature_rise": 0.639894472258959
+    },
+    {
+      "index": 16,
+      "file": "case_016.npz",
+      "sha256": "2b37c8a5460362671fcb9a093637556e3ae74f5659dadc6ba9d88dcfc8cd5996",
+      "energy_work_relative_error": 2.700055011252779e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003285159350542675,
+      "maximum_viscoplastic_strain": 0.00012530045581032816,
+      "plastic_active_fraction": 0.3815104166666667,
+      "plastic_active_area_fraction": 0.24128082206131912,
+      "maximum_temperature_rise": 0.5859308009894448
+    },
+    {
+      "index": 17,
+      "file": "case_017.npz",
+      "sha256": "69c1f8613fdaa94f2ecdc30a78878377f7a0e5cfc0579b5ee5e8814bd4942386",
+      "energy_work_relative_error": 2.6625546534343855e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032429767357535443,
+      "maximum_viscoplastic_strain": 0.00012091184562902017,
+      "plastic_active_fraction": 0.3580729166666667,
+      "plastic_active_area_fraction": 0.21309900415365135,
+      "maximum_temperature_rise": 0.5592184957343989
+    },
+    {
+      "index": 18,
+      "file": "case_018.npz",
+      "sha256": "b8048137ba2fdf022dc9198177376c032b9f82e1373ba21723600ebfd4acd591",
+      "energy_work_relative_error": 2.5854256390360197e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0030616215720672244,
+      "maximum_viscoplastic_strain": 0.00010204691871620728,
+      "plastic_active_fraction": 0.2747395833333333,
+      "plastic_active_area_fraction": 0.12691078162341546,
+      "maximum_temperature_rise": 0.4487289237570167
+    },
+    {
+      "index": 19,
+      "file": "case_019.npz",
+      "sha256": "437b02ac00bf5837b7ba739e4d861d4cd9f98a45fde58158a44c61c8db2ddfbb",
+      "energy_work_relative_error": 2.725780203605563e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003226212603919906,
+      "maximum_viscoplastic_strain": 0.00011937704540492093,
+      "plastic_active_fraction": 0.3450520833333333,
+      "plastic_active_area_fraction": 0.19425928583524826,
+      "maximum_temperature_rise": 0.549926386178754
+    },
+    {
+      "index": 20,
+      "file": "case_020.npz",
+      "sha256": "220b1248e20dbe2b5b9c6bcc092587ae127a1e84f3b6d9dbd9c3c706991b98c9",
+      "energy_work_relative_error": 2.5876530679353972e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003074972035297833,
+      "maximum_viscoplastic_strain": 0.00010348434049890693,
+      "plastic_active_fraction": 0.2786458333333333,
+      "plastic_active_area_fraction": 0.12891570542649872,
+      "maximum_temperature_rise": 0.457213485810712
+    },
+    {
+      "index": 21,
+      "file": "case_021.npz",
+      "sha256": "2f385a4248692a521c78d6b72ef5afa1a7f1a1eb22e060d3c874cb62131e6276",
+      "energy_work_relative_error": 2.7081703876888612e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003235240464391043,
+      "maximum_viscoplastic_strain": 0.00012024510307550645,
+      "plastic_active_fraction": 0.3463541666666667,
+      "plastic_active_area_fraction": 0.19739565061156905,
+      "maximum_temperature_rise": 0.5551645670841481
+    },
+    {
+      "index": 22,
+      "file": "case_022.npz",
+      "sha256": "75b342d6b6b3fd242031062c3c7878d2d25382570df3db2cfccda0aec916f750",
+      "energy_work_relative_error": 2.5915055896903645e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003155668479291452,
+      "maximum_viscoplastic_strain": 0.0001114165704906042,
+      "plastic_active_fraction": 0.3098958333333333,
+      "plastic_active_area_fraction": 0.15795437207733776,
+      "maximum_temperature_rise": 0.5023334582712096
+    },
+    {
+      "index": 23,
+      "file": "case_023.npz",
+      "sha256": "66a692cf4422f241526ecd679d57417be1eb5fbe79701b2cffc6681850abf9f1",
+      "energy_work_relative_error": 2.61730766841084e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0034310171796697497,
+      "maximum_viscoplastic_strain": 0.00013927590542169236,
+      "plastic_active_fraction": 0.4934895833333333,
+      "plastic_active_area_fraction": 0.43034896032462816,
+      "maximum_temperature_rise": 0.6735884781640493
+    },
+    {
+      "index": 24,
+      "file": "case_024.npz",
+      "sha256": "824eaeb4401b2233b5a9d4f61afd1552f6bccba6015aea9e8492503dffd83c21",
+      "energy_work_relative_error": 2.5877395676891037e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0031282227685001107,
+      "maximum_viscoplastic_strain": 0.00010865741623096196,
+      "plastic_active_fraction": 0.3059895833333333,
+      "plastic_active_area_fraction": 0.15459031578222981,
+      "maximum_temperature_rise": 0.48643586828490015
+    },
+    {
+      "index": 25,
+      "file": "case_025.npz",
+      "sha256": "67125cda7d4762fb91c12660370fa31ef1c226848c213e6d690d33dcdbfbe700",
+      "energy_work_relative_error": 2.5837560190396703e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0030056355861884836,
+      "maximum_viscoplastic_strain": 9.653092258719894e-05,
+      "plastic_active_fraction": 0.2604166666666667,
+      "plastic_active_area_fraction": 0.11368089434934811,
+      "maximum_temperature_rise": 0.4180004112197935
+    },
+    {
+      "index": 26,
+      "file": "case_026.npz",
+      "sha256": "e24d64914bb454b0108d881c22dee98a61d9fd90370e73e79d6b9e0a0bad75c7",
+      "energy_work_relative_error": 2.6050647157231607e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0033766006968706844,
+      "maximum_viscoplastic_strain": 0.00013404529783858228,
+      "plastic_active_fraction": 0.46484375,
+      "plastic_active_area_fraction": 0.394292793584964,
+      "maximum_temperature_rise": 0.6405354856301528
+    },
+    {
+      "index": 27,
+      "file": "case_027.npz",
+      "sha256": "c79089e28607b26a5fd8add30ff5bdcfda7ac38c9c4cfaf972923d9447f59894",
+      "energy_work_relative_error": 2.595691045103086e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032231263215097396,
+      "maximum_viscoplastic_strain": 0.00011819482386990032,
+      "plastic_active_fraction": 0.3385416666666667,
+      "plastic_active_area_fraction": 0.188682941459626,
+      "maximum_temperature_rise": 0.5423509340812416
+    },
+    {
+      "index": 28,
+      "file": "case_028.npz",
+      "sha256": "ee73c137e0f08ae2e9fc65c1c4ad142864615056fa9029712017a30a9a6a43b7",
+      "energy_work_relative_error": 2.598836159827428e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032707770541554756,
+      "maximum_viscoplastic_strain": 0.0001230207334921498,
+      "plastic_active_fraction": 0.37109375,
+      "plastic_active_area_fraction": 0.22676100410107575,
+      "maximum_temperature_rise": 0.5714190747440284
+    },
+    {
+      "index": 29,
+      "file": "case_029.npz",
+      "sha256": "737344af67d2440a20ada3c41063180cc89ff17f8362365f06b3659d5941aa8a",
+      "energy_work_relative_error": 2.6642756340052314e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032065331748522812,
+      "maximum_viscoplastic_strain": 0.00011722486921773012,
+      "plastic_active_fraction": 0.3333333333333333,
+      "plastic_active_area_fraction": 0.1848282332087564,
+      "maximum_temperature_rise": 0.5370782047437501
+    },
+    {
+      "index": 30,
+      "file": "case_030.npz",
+      "sha256": "4e57d9638b31b92db132560fe193e3fec4449363f411e7c6f23bd70fdacbadf0",
+      "energy_work_relative_error": 2.694784023991471e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003242326718320772,
+      "maximum_viscoplastic_strain": 0.00012092873010508248,
+      "plastic_active_fraction": 0.3541666666666667,
+      "plastic_active_area_fraction": 0.2066081846394275,
+      "maximum_temperature_rise": 0.5593007254443592
+    },
+    {
+      "index": 31,
+      "file": "case_031.npz",
+      "sha256": "ae7ed136246c933b6bd11f8cfa230483bfb1f7a8457fcb89bcd19255cebd3c30",
+      "energy_work_relative_error": 2.689259469980415e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032804541019537375,
+      "maximum_viscoplastic_strain": 0.0001247917577825648,
+      "plastic_active_fraction": 0.37890625,
+      "plastic_active_area_fraction": 0.24098303688682784,
+      "maximum_temperature_rise": 0.582818480404967
+    },
+    {
+      "index": 32,
+      "file": "case_032.npz",
+      "sha256": "5e0e149c744309660036da52740fa3c6528f34687652eb945e942262db7f0882",
+      "energy_work_relative_error": 2.6035684771397266e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0033586405035944365,
+      "maximum_viscoplastic_strain": 0.00013189276950921637,
+      "plastic_active_fraction": 0.4361979166666667,
+      "plastic_active_area_fraction": 0.3383390376595915,
+      "maximum_temperature_rise": 0.6265038969514194
+    },
+    {
+      "index": 33,
+      "file": "case_033.npz",
+      "sha256": "a3a3c8dbdcf2e913470f9d3167c4d2aaaac879dc3b1934947c4e8d0e8dc3ea70",
+      "energy_work_relative_error": 2.607443813613993e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003379151902556807,
+      "maximum_viscoplastic_strain": 0.00013398058603289123,
+      "plastic_active_fraction": 0.4622395833333333,
+      "plastic_active_area_fraction": 0.38952302104496495,
+      "maximum_temperature_rise": 0.6396907944939585
+    },
+    {
+      "index": 34,
+      "file": "case_034.npz",
+      "sha256": "57a18e7cedf329312f1ad6efcacec49ce587c295caf1d8c3561b4eb91d1c25a6",
+      "energy_work_relative_error": 2.588304709814882e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0031254842147837437,
+      "maximum_viscoplastic_strain": 0.00010838839883137734,
+      "plastic_active_fraction": 0.3020833333333333,
+      "plastic_active_area_fraction": 0.1510133611587453,
+      "maximum_temperature_rise": 0.48485052297723996
+    },
+    {
+      "index": 35,
+      "file": "case_035.npz",
+      "sha256": "01e0b373ebd67826b3946bb3019c5bd7f38e6773884b9cf05d9a077740f7c395",
+      "energy_work_relative_error": 2.5974118120890916e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032242748360324113,
+      "maximum_viscoplastic_strain": 0.0001183397389774121,
+      "plastic_active_fraction": 0.3424479166666667,
+      "plastic_active_area_fraction": 0.19031594112722391,
+      "maximum_temperature_rise": 0.5431210922165519
+    },
+    {
+      "index": 36,
+      "file": "case_036.npz",
+      "sha256": "cc049cb6d0b7f3145e36f736626bf20c700cb2f1e1efb8c198d91be835d1208b",
+      "energy_work_relative_error": 2.5966961269707275e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003310524738065785,
+      "maximum_viscoplastic_strain": 0.00012699665602488184,
+      "plastic_active_fraction": 0.3971354166666667,
+      "plastic_active_area_fraction": 0.26512026530550753,
+      "maximum_temperature_rise": 0.5960195041710108
+    },
+    {
+      "index": 37,
+      "file": "case_037.npz",
+      "sha256": "516fda03f77ebeff1315b91dd8af7cda3ab59af3febeba6f32781a901d17e942",
+      "energy_work_relative_error": 2.613168568521355e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0030162935629805,
+      "maximum_viscoplastic_strain": 9.808605363860533e-05,
+      "plastic_active_fraction": 0.2604166666666667,
+      "plastic_active_area_fraction": 0.11378314714938476,
+      "maximum_temperature_rise": 0.42697650935241427
+    },
+    {
+      "index": 38,
+      "file": "case_038.npz",
+      "sha256": "0710b9459d5ec6eda1cc61174efd22806a71e5e150739e38589fbee036d2bff9",
+      "energy_work_relative_error": 2.5909694742819036e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0031598689092951046,
+      "maximum_viscoplastic_strain": 0.00011183346644690702,
+      "plastic_active_fraction": 0.3138020833333333,
+      "plastic_active_area_fraction": 0.16122484850780852,
+      "maximum_temperature_rise": 0.5047814915932918
+    },
+    {
+      "index": 39,
+      "file": "case_039.npz",
+      "sha256": "5f2eb781b051d1ce78745e7322af44502375d1987a45e678206383b452553f93",
+      "energy_work_relative_error": 2.5976997291049456e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003343365560130581,
+      "maximum_viscoplastic_strain": 0.00013032483045496656,
+      "plastic_active_fraction": 0.421875,
+      "plastic_active_area_fraction": 0.31379210498099797,
+      "maximum_temperature_rise": 0.6170720558494054
+    },
+    {
+      "index": 40,
+      "file": "case_040.npz",
+      "sha256": "6e9bbf66b54ed44f1fd8fa62358fbbb951fe57d0cc5b424a88def2872827a4d7",
+      "energy_work_relative_error": 2.624552525568533e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0034711657812663207,
+      "maximum_viscoplastic_strain": 0.00014339535583688997,
+      "plastic_active_fraction": 0.5104166666666666,
+      "plastic_active_area_fraction": 0.4497926708270408,
+      "maximum_temperature_rise": 0.7003323662577827
+    },
+    {
+      "index": 41,
+      "file": "case_041.npz",
+      "sha256": "1db6cfb3a8d78f0bf3a2381f4e15231381cdbdd7cb271f83478002384b1791db",
+      "energy_work_relative_error": 2.5935073706042576e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003306410135373999,
+      "maximum_viscoplastic_strain": 0.0001265706819114714,
+      "plastic_active_fraction": 0.3984375,
+      "plastic_active_area_fraction": 0.2691469641293118,
+      "maximum_temperature_rise": 0.5934826665115338
+    },
+    {
+      "index": 42,
+      "file": "case_042.npz",
+      "sha256": "b3f0460844cb1d9e67b680383aca5b140b4c1933d702bc5f9cfd60f7cfe627ad",
+      "energy_work_relative_error": 2.5960750922048862e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0031955438425916327,
+      "maximum_viscoplastic_strain": 0.00011544744949347518,
+      "plastic_active_fraction": 0.3294270833333333,
+      "plastic_active_area_fraction": 0.17663621921577688,
+      "maximum_temperature_rise": 0.5259078013032763
+    },
+    {
+      "index": 43,
+      "file": "case_043.npz",
+      "sha256": "91afeb80352f29fd4ec7168e0c92c66ca38702c910689e7da964296b7a23de65",
+      "energy_work_relative_error": 2.755062070286977e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.00323054995370997,
+      "maximum_viscoplastic_strain": 0.00011989991575434716,
+      "plastic_active_fraction": 0.34375,
+      "plastic_active_area_fraction": 0.19486748012575936,
+      "maximum_temperature_rise": 0.553047903538527
+    },
+    {
+      "index": 44,
+      "file": "case_044.npz",
+      "sha256": "21eb41ceeb52fd2d3d16ca39582f795cb3e7c00385133ecf1dec85491ec11b41",
+      "energy_work_relative_error": 2.598658296642557e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0033161157095600424,
+      "maximum_viscoplastic_strain": 0.00012758058909168984,
+      "plastic_active_fraction": 0.39453125,
+      "plastic_active_area_fraction": 0.25906994362472,
+      "maximum_temperature_rise": 0.5995397126113176
+    },
+    {
+      "index": 45,
+      "file": "case_045.npz",
+      "sha256": "1a56fa3bd0204f63cbd67103edb0c025785d4a5344219f173c07771a9d97d60c",
+      "energy_work_relative_error": 2.58688897298887e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0030416907212918003,
+      "maximum_viscoplastic_strain": 0.00010008800568094352,
+      "plastic_active_fraction": 0.2682291666666667,
+      "plastic_active_area_fraction": 0.12053275949027749,
+      "maximum_temperature_rise": 0.4376803220155807
+    },
+    {
+      "index": 46,
+      "file": "case_046.npz",
+      "sha256": "89dc1027e4614e7b765f04f175460f171607a9c94174933c9b3fbfd1def3123f",
+      "energy_work_relative_error": 2.5968382714386906e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003261701821359701,
+      "maximum_viscoplastic_strain": 0.00012208286399225825,
+      "plastic_active_fraction": 0.3671875,
+      "plastic_active_area_fraction": 0.2207181619232715,
+      "maximum_temperature_rise": 0.5657894910053756
+    },
+    {
+      "index": 47,
+      "file": "case_047.npz",
+      "sha256": "b14bae3e7ccfbc7dc2d2a971246b0dd91cb26167a2b99707777e278293d2e374",
+      "energy_work_relative_error": 2.593234351458879e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003238340692976218,
+      "maximum_viscoplastic_strain": 0.00011970330386937735,
+      "plastic_active_fraction": 0.3489583333333333,
+      "plastic_active_area_fraction": 0.200886499163969,
+      "maximum_temperature_rise": 0.5515101957162756
+    },
+    {
+      "index": 48,
+      "file": "case_048.npz",
+      "sha256": "0ea436178556cd2402a6f165476e35d8d278336fb5110e371d15170be42c1ae1",
+      "energy_work_relative_error": 2.589860511995592e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0031917039800996713,
+      "maximum_viscoplastic_strain": 0.0001150040113959816,
+      "plastic_active_fraction": 0.3255208333333333,
+      "plastic_active_area_fraction": 0.1769975500352052,
+      "maximum_temperature_rise": 0.5235392947341779
+    },
+    {
+      "index": 49,
+      "file": "case_049.npz",
+      "sha256": "bc0aca71e60472062f0b596177a583421855b2e35b741c99aaa168b68ced7939",
+      "energy_work_relative_error": 2.644365851782974e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032021194872211907,
+      "maximum_viscoplastic_strain": 0.00011673116584652288,
+      "plastic_active_fraction": 0.33203125,
+      "plastic_active_area_fraction": 0.18430568475880718,
+      "maximum_temperature_rise": 0.5341451211932053
+    },
+    {
+      "index": 50,
+      "file": "case_050.npz",
+      "sha256": "04249d27e50243f597de26bfc23be98930b3d10adf2a4bfe30e6a481a61bd07c",
+      "energy_work_relative_error": 2.592212607320399e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003146489174829575,
+      "maximum_viscoplastic_strain": 0.00011051006204408886,
+      "plastic_active_fraction": 0.3059895833333333,
+      "plastic_active_area_fraction": 0.15450808681831588,
+      "maximum_temperature_rise": 0.49701182659021015
+    },
+    {
+      "index": 51,
+      "file": "case_051.npz",
+      "sha256": "abd552d9fb29dd35c288612c92014fd9d1133ffa7e4bcb4cf567a6c7a5f3727a",
+      "energy_work_relative_error": 2.6063890011441157e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0033850182176637547,
+      "maximum_viscoplastic_strain": 0.00013465948829516114,
+      "plastic_active_fraction": 0.4713541666666667,
+      "plastic_active_area_fraction": 0.40031026149379895,
+      "maximum_temperature_rise": 0.6444337604645511
+    },
+    {
+      "index": 52,
+      "file": "case_052.npz",
+      "sha256": "0ad7f7c1eda46bd12d4076d7229c3bdf2753c508b12f643e0b911a9e15051ac6",
+      "energy_work_relative_error": 2.608618141421152e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032903412545377117,
+      "maximum_viscoplastic_strain": 0.00012559569137221834,
+      "plastic_active_fraction": 0.3854166666666667,
+      "plastic_active_area_fraction": 0.2502936437555232,
+      "maximum_temperature_rise": 0.5878016323761699
+    },
+    {
+      "index": 53,
+      "file": "case_053.npz",
+      "sha256": "98aa52ad6ed4884df0966c5122290677a82c95485d41eb3078f24c10a77a9c10",
+      "energy_work_relative_error": 2.5946491196327288e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0033109555376398285,
+      "maximum_viscoplastic_strain": 0.00012703543494912073,
+      "plastic_active_fraction": 0.3997395833333333,
+      "plastic_active_area_fraction": 0.2700455537444682,
+      "maximum_temperature_rise": 0.5963001103697252
+    },
+    {
+      "index": 54,
+      "file": "case_054.npz",
+      "sha256": "8882e4cbafe02d0de10b4a231e42214b9fe02c8e795740998756fd04b1e55915",
+      "energy_work_relative_error": 2.5966966400556898e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0031359083262023405,
+      "maximum_viscoplastic_strain": 0.00010976248583224136,
+      "plastic_active_fraction": 0.3072916666666667,
+      "plastic_active_area_fraction": 0.15497122629836899,
+      "maximum_temperature_rise": 0.49319677606342793
+    },
+    {
+      "index": 55,
+      "file": "case_055.npz",
+      "sha256": "2abc758d683ce41f8ffb41a56a24d96c5876f145c098854adcab261b2b4dca29",
+      "energy_work_relative_error": 2.587460548646066e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0031501197722661255,
+      "maximum_viscoplastic_strain": 0.00011084106837149509,
+      "plastic_active_fraction": 0.30859375,
+      "plastic_active_area_fraction": 0.15825038278389583,
+      "maximum_temperature_rise": 0.49910459288628317
+    },
+    {
+      "index": 56,
+      "file": "case_056.npz",
+      "sha256": "b59f1bf3fecdfa1c2a3fbf859b23187811182121e57f3e11c993f3e25aa3b7fa",
+      "energy_work_relative_error": 2.5893845261675902e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003165161167129367,
+      "maximum_viscoplastic_strain": 0.000112349629943583,
+      "plastic_active_fraction": 0.3111979166666667,
+      "plastic_active_area_fraction": 0.16294558417398436,
+      "maximum_temperature_rise": 0.5078723155825173
+    },
+    {
+      "index": 57,
+      "file": "case_057.npz",
+      "sha256": "8ca954aebdc7cc05e963597d58e2f01797e1964743492cb23ddb844856c774b2",
+      "energy_work_relative_error": 2.6194408240647973e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0030455040343558464,
+      "maximum_viscoplastic_strain": 0.0001009918198034244,
+      "plastic_active_fraction": 0.2734375,
+      "plastic_active_area_fraction": 0.12605508382101427,
+      "maximum_temperature_rise": 0.44317051484483727
+    },
+    {
+      "index": 58,
+      "file": "case_058.npz",
+      "sha256": "247feed79be6c463d8e73ca91e615b086c0ddfae952159457a451a7f3b6525a7",
+      "energy_work_relative_error": 2.5950110109206572e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032437837286112704,
+      "maximum_viscoplastic_strain": 0.00012025816557254298,
+      "plastic_active_fraction": 0.3528645833333333,
+      "plastic_active_area_fraction": 0.2016820863042023,
+      "maximum_temperature_rise": 0.5548206617320943
+    },
+    {
+      "index": 59,
+      "file": "case_059.npz",
+      "sha256": "14fe393ec698dab1dde33f41efa404e58e16bc0e96af12247e76a522ebd1f500",
+      "energy_work_relative_error": 2.6098263402901337e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0034029697791643776,
+      "maximum_viscoplastic_strain": 0.00013687569499234135,
+      "plastic_active_fraction": 0.48046875,
+      "plastic_active_area_fraction": 0.4158416669770088,
+      "maximum_temperature_rise": 0.6585398282597339
+    },
+    {
+      "index": 60,
+      "file": "case_060.npz",
+      "sha256": "93a2ca016a30c8c21b8375ee90fb210894310088307b1ecbe0131a7d6b840731",
+      "energy_work_relative_error": 2.5880199179376853e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.00316778850350284,
+      "maximum_viscoplastic_strain": 0.00011260682150004023,
+      "plastic_active_fraction": 0.3177083333333333,
+      "plastic_active_area_fraction": 0.16828613050671432,
+      "maximum_temperature_rise": 0.5094295661372144
+    },
+    {
+      "index": 61,
+      "file": "case_061.npz",
+      "sha256": "88d2aca1c56a9e1a83e8ef3df5734c72a9659e9192134f777e8aa52c7e2314a7",
+      "energy_work_relative_error": 2.5871332908179385e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0030526063153733015,
+      "maximum_viscoplastic_strain": 0.00010116352991884442,
+      "plastic_active_fraction": 0.2721354166666667,
+      "plastic_active_area_fraction": 0.12546687172862003,
+      "maximum_temperature_rise": 0.4437105269149697
+    },
+    {
+      "index": 62,
+      "file": "case_062.npz",
+      "sha256": "2d2e453098e7ea1cf27215821eca2e689502255fa65fbed5e74ab4b9b6c82d78",
+      "energy_work_relative_error": 2.6419438569495447e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003340986048730588,
+      "maximum_viscoplastic_strain": 0.00013084633280328553,
+      "plastic_active_fraction": 0.4153645833333333,
+      "plastic_active_area_fraction": 0.30821624575603035,
+      "maximum_temperature_rise": 0.6203627776053509
+    },
+    {
+      "index": 63,
+      "file": "case_063.npz",
+      "sha256": "377cd4adec66a8f27264b83b71d4ba4ad0cdf4da9371e96a81088e5d2931b1c5",
+      "energy_work_relative_error": 2.5969645450652254e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032948705853991494,
+      "maximum_viscoplastic_strain": 0.00012542487386168734,
+      "plastic_active_fraction": 0.3854166666666667,
+      "plastic_active_area_fraction": 0.2450909077057758,
+      "maximum_temperature_rise": 0.5862527386581178
+    },
+    {
+      "index": 64,
+      "file": "case_064.npz",
+      "sha256": "cf3ee268bc27cb3b72dedc99ec645f69eca0430c4271be45991ac6dbacfad588",
+      "energy_work_relative_error": 2.590646617829355e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032088453608173743,
+      "maximum_viscoplastic_strain": 0.00011672515905926612,
+      "plastic_active_fraction": 0.3359375,
+      "plastic_active_area_fraction": 0.18819318967009271,
+      "maximum_temperature_rise": 0.5337559555999292
+    },
+    {
+      "index": 65,
+      "file": "case_065.npz",
+      "sha256": "ba369cb5ec97e475c67ba4094f9de1bf9df08ad59669b359fbf8b8f8f6073868",
+      "energy_work_relative_error": 2.593505306160179e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003122047710389709,
+      "maximum_viscoplastic_strain": 0.00010809354589791092,
+      "plastic_active_fraction": 0.2955729166666667,
+      "plastic_active_area_fraction": 0.14277806071295635,
+      "maximum_temperature_rise": 0.48295386224839376
+    },
+    {
+      "index": 66,
+      "file": "case_066.npz",
+      "sha256": "84084c384a150014b4fa0ef68f39972d929dcba25dc7cbb67b046491a0bd26a3",
+      "energy_work_relative_error": 2.5927370808576718e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.00318635468815166,
+      "maximum_viscoplastic_strain": 0.0001144918793763112,
+      "plastic_active_fraction": 0.3255208333333333,
+      "plastic_active_area_fraction": 0.17399504242373218,
+      "maximum_temperature_rise": 0.5203718342694401
+    },
+    {
+      "index": 67,
+      "file": "case_067.npz",
+      "sha256": "f326cd6c6b9848d2de016c74ef11374dbfa187ee17c8f3b6b80b1c4aa590be23",
+      "energy_work_relative_error": 2.585662306118224e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.00301919920995457,
+      "maximum_viscoplastic_strain": 9.786810270549334e-05,
+      "plastic_active_fraction": 0.2604166666666667,
+      "plastic_active_area_fraction": 0.11368089434934811,
+      "maximum_temperature_rise": 0.42535872993300927
+    },
+    {
+      "index": 68,
+      "file": "case_068.npz",
+      "sha256": "f4f361158419d3c8b3c03f5f1d4b08d67148286a4fc1203a5e1bb035f224d00e",
+      "energy_work_relative_error": 2.624034575082532e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0034655820953923234,
+      "maximum_viscoplastic_strain": 0.00014282292733832082,
+      "plastic_active_fraction": 0.50390625,
+      "plastic_active_area_fraction": 0.4430460510230749,
+      "maximum_temperature_rise": 0.6965749188744894
+    },
+    {
+      "index": 69,
+      "file": "case_069.npz",
+      "sha256": "2c6a2e3914496679a04106df213c1a9ace33986e2bdcd67ef81696960e5bc8b6",
+      "energy_work_relative_error": 2.5940537943116793e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0031493869249099265,
+      "maximum_viscoplastic_strain": 0.00011083176023766752,
+      "plastic_active_fraction": 0.3059895833333333,
+      "plastic_active_area_fraction": 0.15039419542736499,
+      "maximum_temperature_rise": 0.49878101636602423
+    },
+    {
+      "index": 70,
+      "file": "case_070.npz",
+      "sha256": "9a2143f59dc8d8d176199a72aba746b75f34cb70380c25bd960fb4da8c274847",
+      "energy_work_relative_error": 2.6311098470676394e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032307819343532587,
+      "maximum_viscoplastic_strain": 0.00011959980410217732,
+      "plastic_active_fraction": 0.34765625,
+      "plastic_active_area_fraction": 0.20272788719720128,
+      "maximum_temperature_rise": 0.5513204415942141
+    },
+    {
+      "index": 71,
+      "file": "case_071.npz",
+      "sha256": "ebe2e22e04a9f7855362f7953aadd1bbc8aa55ae4be89098ad65bed95cf6518d",
+      "energy_work_relative_error": 2.6842249921751678e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003152214621434932,
+      "maximum_viscoplastic_strain": 0.00011179578852494294,
+      "plastic_active_fraction": 0.30859375,
+      "plastic_active_area_fraction": 0.1590268835902889,
+      "maximum_temperature_rise": 0.505013159604971
+    },
+    {
+      "index": 72,
+      "file": "case_072.npz",
+      "sha256": "c8757a593b1abe7888f2a5d5e8e5c59156727d602c03a18cd6c14dd0db1fc677",
+      "energy_work_relative_error": 2.7329318994273033e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032798335251729978,
+      "maximum_viscoplastic_strain": 0.00012485037731361817,
+      "plastic_active_fraction": 0.37890625,
+      "plastic_active_area_fraction": 0.24022263807888003,
+      "maximum_temperature_rise": 0.5831412569958729
+    },
+    {
+      "index": 73,
+      "file": "case_073.npz",
+      "sha256": "d7e695255a6eba7ce5da2561f932ce746d61a762aa24c0d290d68a6f07143ad6",
+      "energy_work_relative_error": 2.5890782686361928e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003082632605981334,
+      "maximum_viscoplastic_strain": 0.00010414239025936655,
+      "plastic_active_fraction": 0.2825520833333333,
+      "plastic_active_area_fraction": 0.13235556679066995,
+      "maximum_temperature_rise": 0.460482994339543
+    },
+    {
+      "index": 74,
+      "file": "case_074.npz",
+      "sha256": "046d1e7dafc067689344474c4d19e07c386efa59f096eef3544b62256a77e069",
+      "energy_work_relative_error": 2.6062768502773547e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003004993083464358,
+      "maximum_viscoplastic_strain": 9.695683641622656e-05,
+      "plastic_active_fraction": 0.2591145833333333,
+      "plastic_active_area_fraction": 0.11350139311356192,
+      "maximum_temperature_rise": 0.42073417255954837
+    },
+    {
+      "index": 75,
+      "file": "case_075.npz",
+      "sha256": "ccc2a997f46a9440ea59471cf5cec757d3304892d484417f84e48d9669d929ff",
+      "energy_work_relative_error": 2.596308741035219e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003205287582653135,
+      "maximum_viscoplastic_strain": 0.00011641843578294533,
+      "plastic_active_fraction": 0.3359375,
+      "plastic_active_area_fraction": 0.1849823065547126,
+      "maximum_temperature_rise": 0.5316940052512109
+    },
+    {
+      "index": 76,
+      "file": "case_076.npz",
+      "sha256": "5ada36c1ad50edf57af4beadc2e835147a5326088597a05ab0b053a9d83821fa",
+      "energy_work_relative_error": 2.5893215914257698e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0031657771339324934,
+      "maximum_viscoplastic_strain": 0.00011241062291626661,
+      "plastic_active_fraction": 0.3138020833333333,
+      "plastic_active_area_fraction": 0.16527362028856127,
+      "maximum_temperature_rise": 0.5082339867755081
+    },
+    {
+      "index": 77,
+      "file": "case_077.npz",
+      "sha256": "94e2bbf52fec19996e05f4c973cd9a8c8276257c417e7b51a9ab0cd217f5cda8",
+      "energy_work_relative_error": 2.6220243521488097e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0034582562257118414,
+      "maximum_viscoplastic_strain": 0.0001420682025530087,
+      "plastic_active_fraction": 0.5052083333333334,
+      "plastic_active_area_fraction": 0.4430763666188592,
+      "maximum_temperature_rise": 0.6917004578944557
+    },
+    {
+      "index": 78,
+      "file": "case_078.npz",
+      "sha256": "f76705f57cc1bfd345debbd0305b604a6c699af35da353514318158f5fbba1a9",
+      "energy_work_relative_error": 2.5881412513413092e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003154995337655389,
+      "maximum_viscoplastic_strain": 0.00011132969987915218,
+      "plastic_active_fraction": 0.3111979166666667,
+      "plastic_active_area_fraction": 0.16264202058654736,
+      "maximum_temperature_rise": 0.501937423364609
+    },
+    {
+      "index": 79,
+      "file": "case_079.npz",
+      "sha256": "8711579e30835075d219771f7d47be52ade77ced7f87cb455d1d65691b3719cc",
+      "energy_work_relative_error": 2.6570275708625616e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0033538859946307263,
+      "maximum_viscoplastic_strain": 0.00013220740419674703,
+      "plastic_active_fraction": 0.4479166666666667,
+      "plastic_active_area_fraction": 0.36555084786669156,
+      "maximum_temperature_rise": 0.6288930924263241
+    },
+    {
+      "index": 80,
+      "file": "case_080.npz",
+      "sha256": "77d57092097300201f9927d1f6aeab240184a5eaec6e28b66a454cce7859a02c",
+      "energy_work_relative_error": 2.5992861388990297e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032583847760292843,
+      "maximum_viscoplastic_strain": 0.00012179167663215161,
+      "plastic_active_fraction": 0.35546875,
+      "plastic_active_area_fraction": 0.20511793078765328,
+      "maximum_temperature_rise": 0.5638818471056197
+    },
+    {
+      "index": 81,
+      "file": "case_081.npz",
+      "sha256": "4d71e0d5a2901a4111994375a446804d26a6483723dfe6b749d425dbb1225c7e",
+      "energy_work_relative_error": 2.611156104684848e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0033991722007766065,
+      "maximum_viscoplastic_strain": 0.00013601631373996647,
+      "plastic_active_fraction": 0.47265625,
+      "plastic_active_area_fraction": 0.4059966874647234,
+      "maximum_temperature_rise": 0.6526970603901532
+    },
+    {
+      "index": 82,
+      "file": "case_082.npz",
+      "sha256": "549263543e25bd910a5dd66f9133dad0539ad921bac926cd86d21d17eeeb49de",
+      "energy_work_relative_error": 2.5950336178412426e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0033205107468352187,
+      "maximum_viscoplastic_strain": 0.00012818629103925492,
+      "plastic_active_fraction": 0.4140625,
+      "plastic_active_area_fraction": 0.29563455250892984,
+      "maximum_temperature_rise": 0.603811559690655
+    },
+    {
+      "index": 83,
+      "file": "case_083.npz",
+      "sha256": "ae403aba30b0fbf08611d80315028a23ab07764ca321be20ac2e0f7fa8172bdd",
+      "energy_work_relative_error": 2.6089371248686878e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032748483158869003,
+      "maximum_viscoplastic_strain": 0.00012401997571136823,
+      "plastic_active_fraction": 0.3736979166666667,
+      "plastic_active_area_fraction": 0.23734438155456947,
+      "maximum_temperature_rise": 0.5781405057464326
+    },
+    {
+      "index": 84,
+      "file": "case_084.npz",
+      "sha256": "892eca28669079b4b9c7c7669a85391a24e6b4c9411b53c1daba5f09e357a93b",
+      "energy_work_relative_error": 2.5922139594644384e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003280167848397012,
+      "maximum_viscoplastic_strain": 0.00012391305243274677,
+      "plastic_active_fraction": 0.37109375,
+      "plastic_active_area_fraction": 0.23397435502570557,
+      "maximum_temperature_rise": 0.5771478723733026
+    },
+    {
+      "index": 85,
+      "file": "case_085.npz",
+      "sha256": "c40eb2ac36ecec5ef8b833c5be9319564f4567d0cff9d291bedbd36bdff67836",
+      "energy_work_relative_error": 2.597910951098428e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0033402410423969318,
+      "maximum_viscoplastic_strain": 0.0001300106292277568,
+      "plastic_active_fraction": 0.4205729166666667,
+      "plastic_active_area_fraction": 0.3034643812375288,
+      "maximum_temperature_rise": 0.614786554190573
+    },
+    {
+      "index": 86,
+      "file": "case_086.npz",
+      "sha256": "aaf8d2ff7d491c77e9b5e848b7fd722e38f1c8c0f17a072ec720797e754883cd",
+      "energy_work_relative_error": 2.6202580787403905e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0031204884722479754,
+      "maximum_viscoplastic_strain": 0.00010846758088640541,
+      "plastic_active_fraction": 0.2994791666666667,
+      "plastic_active_area_fraction": 0.14797747782948817,
+      "maximum_temperature_rise": 0.48570064275935465
+    },
+    {
+      "index": 87,
+      "file": "case_087.npz",
+      "sha256": "f149a6f7b77ea6794594623ce0939de408a84c0d764a5b9f55e4bab851b74b24",
+      "energy_work_relative_error": 2.596911221436331e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003269395610844045,
+      "maximum_viscoplastic_strain": 0.00012285929218110286,
+      "plastic_active_fraction": 0.3684895833333333,
+      "plastic_active_area_fraction": 0.22150745101167482,
+      "maximum_temperature_rise": 0.5705126385258836
+    },
+    {
+      "index": 88,
+      "file": "case_088.npz",
+      "sha256": "65c6f37a0ff8a4242d2c47af05a89b425f18e2856ec374e99fe31890d56e0a32",
+      "energy_work_relative_error": 2.587979213883717e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003163741589834517,
+      "maximum_viscoplastic_strain": 0.00011220254631408607,
+      "plastic_active_fraction": 0.3138020833333333,
+      "plastic_active_area_fraction": 0.1640008301102249,
+      "maximum_temperature_rise": 0.5070541355270848
+    },
+    {
+      "index": 89,
+      "file": "case_089.npz",
+      "sha256": "43c1fc7f4e41f454fbddd0e0773b5fa61c3b3095b937c343478874d98649e5f7",
+      "energy_work_relative_error": 2.6680600458926165e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003099107380159438,
+      "maximum_viscoplastic_strain": 0.00010643322220085459,
+      "plastic_active_fraction": 0.2864583333333333,
+      "plastic_active_area_fraction": 0.13777291052396115,
+      "maximum_temperature_rise": 0.4739941499692577
+    },
+    {
+      "index": 90,
+      "file": "case_090.npz",
+      "sha256": "ff58eb0ee5f99f4c3f7a1c0ccbb355a12a9e07347d7255a5f6c3cac314a70efd",
+      "energy_work_relative_error": 2.5989648834307028e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032838101499008837,
+      "maximum_viscoplastic_strain": 0.00012433458352425139,
+      "plastic_active_fraction": 0.37890625,
+      "plastic_active_area_fraction": 0.2400161842036561,
+      "maximum_temperature_rise": 0.5794536366997249
+    },
+    {
+      "index": 91,
+      "file": "case_091.npz",
+      "sha256": "e2e0cec42ea1a7b5a5d5e9484b55f716516a621a57cab8a4d5c991efe32eff72",
+      "energy_work_relative_error": 2.600661027835608e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0033246725741324754,
+      "maximum_viscoplastic_strain": 0.00012847264276574192,
+      "plastic_active_fraction": 0.3971354166666667,
+      "plastic_active_area_fraction": 0.2656259515300148,
+      "maximum_temperature_rise": 0.6049791935116673
+    },
+    {
+      "index": 92,
+      "file": "case_092.npz",
+      "sha256": "035b173ffd88f9cd885196d5b4ad326ebfcb1a769a78174b50e9842bd1b7745a",
+      "energy_work_relative_error": 2.58943820460891e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0030774411332812356,
+      "maximum_viscoplastic_strain": 0.00010362924049796668,
+      "plastic_active_fraction": 0.2799479166666667,
+      "plastic_active_area_fraction": 0.13041024133944631,
+      "maximum_temperature_rise": 0.45756691845946307
+    },
+    {
+      "index": 93,
+      "file": "case_093.npz",
+      "sha256": "872fa0219811b2cd348b385f19b1a36f666595b98941d43f304965a1e6a17792",
+      "energy_work_relative_error": 2.5847508173085326e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003032359413225687,
+      "maximum_viscoplastic_strain": 9.916042478870155e-05,
+      "plastic_active_fraction": 0.2604166666666667,
+      "plastic_active_area_fraction": 0.11368089434934811,
+      "maximum_temperature_rise": 0.4325535992468872
+    },
+    {
+      "index": 94,
+      "file": "case_094.npz",
+      "sha256": "04bd8334278502dd16bb0b9ea30fcd41f875663fbcb88effaf4f48f9676026cf",
+      "energy_work_relative_error": 2.6482894299625994e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032437241247592497,
+      "maximum_viscoplastic_strain": 0.00012095262853630722,
+      "plastic_active_fraction": 0.359375,
+      "plastic_active_area_fraction": 0.21388829324205463,
+      "maximum_temperature_rise": 0.5594723719730155
+    },
+    {
+      "index": 95,
+      "file": "case_095.npz",
+      "sha256": "b901f0ce44722948f653b71f2114f9a48b5ca1ae230f6d16f278feff84b353d3",
+      "energy_work_relative_error": 2.5864346049316805e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0031008649876908554,
+      "maximum_viscoplastic_strain": 0.0001059362562265805,
+      "plastic_active_fraction": 0.2916666666666667,
+      "plastic_active_area_fraction": 0.14079757919946448,
+      "maximum_temperature_rise": 0.470798525377802
+    },
+    {
+      "index": 96,
+      "file": "case_096.npz",
+      "sha256": "2fb994c9e382de8b0c12f327c45d6c93283d5ca9d68da9b99de9ec16afc5003f",
+      "energy_work_relative_error": 2.673258438432934e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0030842184430712807,
+      "maximum_viscoplastic_strain": 0.00010495790127438817,
+      "plastic_active_fraction": 0.28125,
+      "plastic_active_area_fraction": 0.1322389766773067,
+      "maximum_temperature_rise": 0.46556939575253864
+    },
+    {
+      "index": 97,
+      "file": "case_097.npz",
+      "sha256": "6d6b4b7b02c7ec47d04313ed7aaebb55745acae3d23cc927960a6bbba7dfdf4d",
+      "energy_work_relative_error": 2.5829389219567503e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0029597465383192144,
+      "maximum_viscoplastic_strain": 9.203621538562662e-05,
+      "plastic_active_fraction": 0.24088541666666666,
+      "plastic_active_area_fraction": 0.09979413171359562,
+      "maximum_temperature_rise": 0.3934822826022355
+    },
+    {
+      "index": 98,
+      "file": "case_098.npz",
+      "sha256": "54c35ffee09d4967c648c5c90ef11d1a061652aa15f715d360d626c36cd8a4e1",
+      "energy_work_relative_error": 2.6068857680173686e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0033891320589878996,
+      "maximum_viscoplastic_strain": 0.00013502587209939982,
+      "plastic_active_fraction": 0.47265625,
+      "plastic_active_area_fraction": 0.4029006510348022,
+      "maximum_temperature_rise": 0.6467609336447708
+    },
+    {
+      "index": 99,
+      "file": "case_099.npz",
+      "sha256": "9e46ca03d04a315b3db6b1651fe586c840967c98d46f2e1dc208413e8546d53d",
+      "energy_work_relative_error": 2.6320072770501417e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0031901509546856904,
+      "maximum_viscoplastic_strain": 0.00011549476916854929,
+      "plastic_active_fraction": 0.328125,
+      "plastic_active_area_fraction": 0.18044012752999147,
+      "maximum_temperature_rise": 0.5268046327884122
+    },
+    {
+      "index": 100,
+      "file": "case_100.npz",
+      "sha256": "62f5f4580ae59c9e5eaf8f1d836e3199d84372eda6f060e3103836f5e08d83f4",
+      "energy_work_relative_error": 2.7360041274103755e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032394732105399094,
+      "maximum_viscoplastic_strain": 0.00012075159419819364,
+      "plastic_active_fraction": 0.3502604166666667,
+      "plastic_active_area_fraction": 0.1988584722000147,
+      "maximum_temperature_rise": 0.558199687268143
+    },
+    {
+      "index": 101,
+      "file": "case_101.npz",
+      "sha256": "1ddf6687c4b045fbca64a9feb09641c4f11affeb609e0184755aada8c23bbf85",
+      "energy_work_relative_error": 2.6083702351481443e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0033874252576446724,
+      "maximum_viscoplastic_strain": 0.00013481885294288853,
+      "plastic_active_fraction": 0.4674479166666667,
+      "plastic_active_area_fraction": 0.39781216805598335,
+      "maximum_temperature_rise": 0.6450512823915346
+    },
+    {
+      "index": 102,
+      "file": "case_102.npz",
+      "sha256": "bd06aa72f668e996e2102c2906e017f10db60c3c62353966a567fccde0350415",
+      "energy_work_relative_error": 2.6331555886072574e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0031943227013744367,
+      "maximum_viscoplastic_strain": 0.0001159181966115415,
+      "plastic_active_fraction": 0.3294270833333333,
+      "plastic_active_area_fraction": 0.18195673051669464,
+      "maximum_temperature_rise": 0.5293160856921872
+    },
+    {
+      "index": 103,
+      "file": "case_103.npz",
+      "sha256": "558e751e6953fdc03420330815cfbcf8a2923c4d7091013e8f22d072c323a699",
+      "energy_work_relative_error": 2.6392816284787602e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.003393805930738081,
+      "maximum_viscoplastic_strain": 0.00013625552958082706,
+      "plastic_active_fraction": 0.4739583333333333,
+      "plastic_active_area_fraction": 0.4035641075401536,
+      "maximum_temperature_rise": 0.6545502290082936
+    },
+    {
+      "index": 104,
+      "file": "case_104.npz",
+      "sha256": "a0a368a3d76d058404935ef0319327c40a372e454f1dbc217a8deb9e00210cc3",
+      "energy_work_relative_error": 2.7580234122027257e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032518276624963665,
+      "maximum_viscoplastic_strain": 0.0001220713303158106,
+      "plastic_active_fraction": 0.359375,
+      "plastic_active_area_fraction": 0.21183333940421922,
+      "maximum_temperature_rise": 0.5661699794130186
+    },
+    {
+      "index": 105,
+      "file": "case_105.npz",
+      "sha256": "30d62f30c7001b3bdbefa80bf3be2241fc239808bc4ffc3ea973f329c25874a5",
+      "energy_work_relative_error": 2.639628062144938e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0032460023735747592,
+      "maximum_viscoplastic_strain": 0.00012116274805450849,
+      "plastic_active_fraction": 0.3567708333333333,
+      "plastic_active_area_fraction": 0.2136003755723456,
+      "maximum_temperature_rise": 0.5607476192172385
+    },
+    {
+      "index": 106,
+      "file": "case_106.npz",
+      "sha256": "6cfe0827ae384dd58f107810c81e236547149a155c1f55b1a51ae733c58dd073",
+      "energy_work_relative_error": 2.6426239771566242e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0030900488372219417,
+      "maximum_viscoplastic_strain": 0.00010547254276385405,
+      "plastic_active_fraction": 0.28515625,
+      "plastic_active_area_fraction": 0.13609292387099778,
+      "maximum_temperature_rise": 0.46850891824618657
+    },
+    {
+      "index": 107,
+      "file": "case_107.npz",
+      "sha256": "a40acb518f13f54df702cd1b5ebd04f3b374597b6be79d1a2be8a8e914276704",
+      "energy_work_relative_error": 2.7088586344341002e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0033370907627976775,
+      "maximum_viscoplastic_strain": 0.0001306327859573007,
+      "plastic_active_fraction": 0.421875,
+      "plastic_active_area_fraction": 0.304955543508769,
+      "maximum_temperature_rise": 0.618969376905568
+    },
+    {
+      "index": 108,
+      "file": "case_108.npz",
+      "sha256": "46953de0f416342d690f8ffadd3eace7d4c89ae681b7e3e1c77cea06ee0dd3ae",
+      "energy_work_relative_error": 2.6172341391541393e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0030259362168727293,
+      "maximum_viscoplastic_strain": 9.904778310722463e-05,
+      "plastic_active_fraction": 0.26171875,
+      "plastic_active_area_fraction": 0.11469030169837957,
+      "maximum_temperature_rise": 0.43231536504993073
+    },
+    {
+      "index": 109,
+      "file": "case_109.npz",
+      "sha256": "a685c76d009f3e553a177fcb0cc8f4977b488854ab2ef72f6fd9f9ccc08d3628",
+      "energy_work_relative_error": 2.622389099374488e-11,
+      "minimum_entropy_increment": 0.0,
+      "maximum_shear": 0.0034604270606798937,
+      "maximum_viscoplastic_strain": 0.00014229197327465118,
+      "plastic_active_fraction": 0.5052083333333334,
+      "plastic_active_area_fraction": 0.4436808082022653,
+      "maximum_temperature_rise": 0.6931362179278722
+    }
+  ],
+  "mesh": {
+    "file": "mesh.npz",
+    "sha256": "13be85ee09fc643ac8d804511d1895adc8091dd59917c2070b379a29c88b9965",
+    "nodes": 416,
+    "quadrature_points": 1536,
+    "elements": 384
+  },
+  "source_sha256": {
+    "config.py": "8bbb136f46865fbd758c1ac9bdad4f44eff4a757f49ffff7a95ba4528c9fab3d",
+    "fem.py": "c9119d4c4ab700cbd9fd41b40cc01fe1410e070f0b8d297dc365503411066bf9",
+    "physics.py": "10b0cf5c54ed4d46d4e180732c4bc2940bb19e3074cce4899aa87a8854980a28",
+    "reference.py": "869ffe03b32cfcc9fb7928453575b6df89464829758a05f56920f3a2ce00dab9"
+  },
+  "precision": "float64",
+  "backend": "NumPy CPU reference",
+  "automatic_continuation": false
+}

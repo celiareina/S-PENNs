@@ -1,0 +1,32 @@
+{
+  "status": "complete",
+  "example": "nonlinear oscillator",
+  "potential": "k2*x**2/2+k4*x**4/4",
+  "energy": "v**2/2+k2*x**2/2+k4*x**4/4+e",
+  "mass": 1.0,
+  "reference_integrator": "average discrete gradient",
+  "reference_dtype": "float64",
+  "model_dtype": "float32",
+  "parameters": {
+    "num": 150,
+    "points": 1003,
+    "dim": 1,
+    "dt": 0.015,
+    "k2": 1.2,
+    "k4": 3.6,
+    "gamma": 0.4,
+    "seed": 24
+  },
+  "shape": [
+    150,
+    1003,
+    4
+  ],
+  "max_absolute_energy_drift": 6.439293542825908e-15,
+  "dataset_sha256": "18026611383e143341d54e35aa586154657e1111f42ad727a7c94d877c0353e7",
+  "generator_path": "spenns/experiments/nonlinear_oscillator/data/generate_data.py",
+  "generator_sha256": "8e9ecb3cb19fd4be79e6959f3c98364081e70b4753ea4389c9dcf83c872edf40",
+  "generation_source_sha256": {
+    "simulate_trajectory.py": "dc8a03018f6552d0d0f5ff492ca4dbd5253a8bfe8a9863cfcdff44171a0ad496"
+  }
+}

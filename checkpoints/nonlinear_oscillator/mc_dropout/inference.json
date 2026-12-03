@@ -1,0 +1,7 @@
+{
+  "model": {
+    "dropout_rate": 0.2,
+    "share_dissipation_masks": false
+  },
+  "threefry_partitionable": false
+}

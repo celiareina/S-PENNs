@@ -1,0 +1,6 @@
+{
+  "model": {
+    "dropout_rate": 0.1
+  },
+  "threefry_partitionable": true
+}
