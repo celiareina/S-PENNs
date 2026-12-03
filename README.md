@@ -43,10 +43,12 @@ python -m pip install -r requirements.txt
 └── NeuralUQ/                      # Inverse-problem baseline library
 ```
 
+The bundled baseline library and observation files for the inverse problems come from [NeuralUQ](https://github.com/Crunch-UQ4MI/neuraluq).
+
 ## Citation
 
 TBD upon publication in CMAME.
 
 ## License
 
-The S-PENNs contributions are licensed under the [MIT License](LICENSE). The bundled baseline library and observation files for the inverse problems come from [NeuralUQ](https://github.com/Crunch-UQ4MI/neuraluq).
+The S-PENNs contributions are licensed under the [MIT License](LICENSE).
