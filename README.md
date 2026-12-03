@@ -53,11 +53,10 @@ Research was sponsored by the Army Research Office and was accomplished under Gr
 
 ### Software Release Notice
 
-For software developed by the University of Pennsylvania under Army Research Office Award W911NF-23-1-0230, the Army Research Office retains irrevocable, nonexclusive, royalty-free rights to use, reproduce, and publish the software for federal purposes. It may authorize others to exercise those rights under [2 CFR 200.315(b)](https://www.ecfr.gov/current/title-2/section-200.315).
+This software was created by University of Pennsylvania under Army Research Office (ARO) Award Number W911NF-23-1-0230. ARO, as the Federal awarding agency, reserves a royalty-free, nonexclusive and irrevocable right to reproduce, publish, or otherwise use this software for Federal purposes, and to authorize others to do so in accordance with 2 CFR 200.315(b).
 
 ### Data Release Notice
-
-For data produced by the University of Pennsylvania under the same award, the U.S. Government may obtain and use the data, including by reproducing or publishing them. It may also authorize others to receive and use those data for federal purposes under [2 CFR 200.315(d)](https://www.ecfr.gov/current/title-2/section-200.315).
+This data was produced by University of Pennsylvania under Army Research Office (ARO) Award Number W911NF-23-1-0230. ARO, as the Federal awarding agency, reserves a royalty-free, nonexclusive and irrevocable right to reproduce, publish, or otherwise use this data for Federal purposes, and to authorize others to do so in accordance with 2 CFR 200.315(b).
 
 ## Citation
 
