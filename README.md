@@ -45,6 +45,10 @@ python -m pip install -r requirements.txt
 
 The bundled baseline library and observation files for the inverse problems come from [NeuralUQ](https://github.com/Crunch-UQ4MI/neuraluq).
 
+## Funding Acknowledgment & Government Rights
+
+Research was sponsored by the Army Research Office and was accomplished under Grant Number W911NF-23-1-0230. The views and conclusions contained in this document are those of the authors and should not be interpreted as representing the official policies, either expressed or implied, of the Army Research Office or the U.S. Government. The U.S. Government is authorized to reproduce and distribute reprints for Government purposes notwithstanding any copyright notation herein.
+
 ## Citation
 
 TBD upon publication in CMAME.
