@@ -11,7 +11,8 @@ from spenns.experiments.viscoplastic_1d.evaluation.scoring_rules import (
     summarize_uq_result, validate_comparison,
 )
 from spenns.experiments.viscoplastic_1d.config import digest
-from .matched_mesh import artifact_names, render
+from ..evaluation.results import artifact_names
+from .matched_mesh import render
 from spenns.experiments.viscoplastic_1d.evaluation.phase_metrics import FIELD_NAMES
 from .prediction_fields import plot_combined_rl2e_boxplots
 

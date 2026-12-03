@@ -11,7 +11,7 @@ import numpy as np
 import optax
 from tqdm import tqdm
 
-from spenns.training_progress import should_update_progress_postfix
+from spenns.experiments import should_update_progress_postfix
 
 
 DEFAULT_OPTIMIZER_NAME = "adamw"

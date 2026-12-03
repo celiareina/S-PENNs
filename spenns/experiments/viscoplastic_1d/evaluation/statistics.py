@@ -10,7 +10,7 @@ import numpy as np
 
 from .calibration import ALPHA_LEVELS
 from .phase_metrics import FIELD_NAMES
-from spenns.experiments.viscoplastic_1d.float32_arrays import assert_float32
+from spenns.uq.artifacts import assert_float32
 from .rollout import predicted_state_mask
 from spenns.uq.scoring import field_slices
 

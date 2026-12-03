@@ -18,7 +18,6 @@ def source_hashes() -> dict[str, str]:
     package = experiment.parents[1]
     paths = list(experiment_sources(experiment).values())
     paths += list((package / "uq").glob("*.py"))
-    paths += [package / "experiments/base_checkpoint.py", package / "SOAP.py", package / "random_seeds.py"]
     return {str(path.relative_to(package)): checksum(path) for path in sorted(set(paths))}
 
 

@@ -15,16 +15,16 @@ import jax
 import jax.numpy as jnp
 from flax import serialization
 import optax
-from spenns.SOAP import soap
+from spenns.numerics.soap import soap
 
-from spenns.training_progress import should_update_progress_postfix
-from spenns.random_seeds import set_process_seed as set_seed
+from spenns.experiments import should_update_progress_postfix
+from spenns.numerics.random_seeds import set_process_seed as set_seed
 from .batching import map_in_batches, mean_in_batches
-from spenns.experiments.viscoplastic_1d.trajectory_data import SplitCache, prepare_data_from_cache, TrajectoryDataset
+from spenns.experiments.viscoplastic_1d.data.trajectory import SplitCache, prepare_data_from_cache, TrajectoryDataset
 from spenns.experiments.viscoplastic_1d.models.epinet import LearnableNet, PartialInputConvexPotential, PriorNet
 from spenns.experiments.viscoplastic_1d.models.GENERIC import GENERIC
 from .backbone import build_model_from_stats
-from spenns.experiments.viscoplastic_1d.float32_arrays import assert_float32
+from spenns.uq.artifacts import assert_float32
 from .loss_monitor import checked_loss, require_finite_loss, write_progress
 
 DEFAULT_B_PRIOR_HIDDEN_DIMS: tuple[int, ...] = ()

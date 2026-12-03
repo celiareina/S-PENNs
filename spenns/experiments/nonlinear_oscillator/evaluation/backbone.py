@@ -9,12 +9,7 @@ import jax
 import jax.numpy as jnp
 
 from spenns.experiments.nonlinear_oscillator.config import Config
-from .time_integrators import (
-    forward_euler_rollout,
-    implicit_midpoint_rollout,
-    rk4_rollout,
-    verlet_rollout,
-)
+from spenns.numerics.ode import build_rollout_fn
 from spenns.experiments.nonlinear_oscillator.models.GENERIC import GENERIC
 from .metrics import (
     FORECAST_TIME_START_IDX, compute_component_rl2e, record_rollouts,
@@ -39,41 +34,6 @@ def build_predict_step(model, train_zmean_jnp, train_zstd_jnp, train_zdot_std_jn
         return pred_unscaled[0, 0, :]
 
     return predict_step
-
-
-def build_rollout_fn(predict_step, dt_jnp, integration_scheme: str):
-    scheme = str(integration_scheme).strip().lower()
-    if scheme == "velocity_verlet":
-        raise ValueError(
-            "integration_scheme='velocity_verlet' has been removed. "
-            "Use integration_scheme='verlet' instead."
-        )
-
-    integration_schemes = {
-        "forward_euler": lambda params, initial_state, num_steps: forward_euler_rollout(
-            params=params, initial_state=initial_state, num_steps=num_steps, predict_step=predict_step, dt=dt_jnp
-        ),
-        "verlet": lambda params, initial_state, num_steps: verlet_rollout(
-            params=params, initial_state=initial_state, num_steps=num_steps, predict_step=predict_step, dt=dt_jnp
-        ),
-        "implicit_midpoint": lambda params, initial_state, num_steps: implicit_midpoint_rollout(
-            params=params, initial_state=initial_state, num_steps=num_steps, predict_step=predict_step, dt=dt_jnp
-        ),
-        "rk4": lambda params, initial_state, num_steps: rk4_rollout(
-            params=params, initial_state=initial_state, num_steps=num_steps, predict_step=predict_step, dt=dt_jnp
-        ),
-    }
-
-    if scheme not in integration_schemes:
-        raise ValueError(f"Unknown integration scheme: {integration_scheme}")
-
-    selected_rollout = integration_schemes[scheme]
-    return jax.jit(
-        lambda params, initial_state, num_steps: selected_rollout(
-            params=params, initial_state=initial_state, num_steps=num_steps
-        ),
-        static_argnums=2,
-    )
 
 
 def run_base_evaluation(

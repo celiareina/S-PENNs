@@ -1,10 +1,9 @@
 """Float32 pointwise marginal CP-STD on held-out trajectories."""
 
-import math
-
 import numpy as np
 
-from spenns.experiments.viscoplastic_1d.float32_arrays import assert_float32
+from spenns.uq.artifacts import assert_float32
+from spenns.uq.cp_std import conformal_rank
 
 
 ALPHA_LEVELS = np.arange(1, 20, dtype=np.float32) / np.float32(20)
@@ -16,7 +15,7 @@ def conformal_quantile(scores: np.ndarray, alpha: float, axis: int = 0) -> np.nd
     if not 0 < alpha < 1 or not np.isfinite(scores).all():
         raise ValueError("Require finite scores and alpha in (0, 1).")
     count = scores.shape[axis]
-    rank = math.ceil((count + 1) * (1 - float(alpha)))
+    rank = conformal_rank(count, float(alpha))
     if count < 1 or rank > count:
         raise ValueError("Too few calibration trajectories for a finite threshold at this alpha.")
     return np.take(np.partition(scores, rank - 1, axis=axis), rank - 1, axis=axis)

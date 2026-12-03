@@ -14,6 +14,7 @@
 
 ```bash
 python -m pip install -r requirements.txt
+python -m pip install --no-deps -e .
 ```
 
 ## Numerical examples
@@ -27,20 +28,58 @@ python -m pip install -r requirements.txt
 | [Kraichnan–Orszag](spenns/experiments/inverse/ko) | Inverse ODE |
 | [Korteweg–de Vries](spenns/experiments/inverse/kdv) | Inverse PDE |
 
+### Running an experiment
+
+Run the 1D viscoplastic bar example from the repository root.
+
+```bash
+# Train the S-PENNs model.
+spenns-run-uq --experiment viscoplastic_1d --method spenns --stage train --output-root artifacts/viscoplastic_1d
+
+# Evaluate the saved checkpoint.
+spenns-run-uq --experiment viscoplastic_1d --method spenns --stage evaluate --output-root artifacts/viscoplastic_1d
+
+# Summarize the evaluation scores.
+spenns-score --experiment viscoplastic_1d --results-root artifacts/viscoplastic_1d/results
+
+# Plot the saved predictions.
+spenns-plot --experiment viscoplastic_1d --results-root artifacts/viscoplastic_1d/results
+```
+
 ## Repository structure
 
 ```text
 .
-├── spenns/                        # S-PENNs source code
-│   ├── experiments/               # Forward and inverse examples
-│   │   ├── nonlinear_oscillator/  # Oscillator coupled to a heat bath
-│   │   ├── chemical_motor/        # Chemical motor dynamics
-│   │   ├── viscoplastic_1d/       # Viscoplastic bar
-│   │   ├── viscoplastic_2d/       # Anti-plane viscoplastic plate
-│   │   └── inverse/               # Kraichnan–Orszag and Korteweg–de Vries
-│   ├── uq/                        # Calibration and scoring
-│   └── plot/                      # Result visualization
-└── NeuralUQ/                      # Inverse-problem baseline library
+├── spenns/                      # S-PENNs Python package
+│   ├── experiments/
+│   │   ├── <forward_case>/      # One directory per forward problem
+│   │   └── inverse/
+│   │       └── <inverse_case>/  # One directory per inverse problem
+│   ├── numerics/                # Shared ODE integrators, SOAP optimizer, and random seeds
+│   ├── uq/                      # Calibration, scoring, data splits, and checkpoint reuse
+│   ├── plot/                    # Shared plot styles, diagnostics, and plotting CLI
+│   └── run_uq.py                # Forward training and evaluation CLI
+├── checkpoints/                 # Bundled checkpoints for the forward examples
+├── NeuralUQ/                    # Bundled baseline library for the inverse problems
+├── docs/
+│   └── media/                   # Figures and videos used in the README
+└── pyproject.toml               # Package configuration and command registration
+```
+
+### Case layout
+
+Forward and inverse cases use the same directory layout.
+
+```text
+<case>/
+├── __init__.py  # Python package marker
+├── config.py    # Case settings, default paths, and method parameters
+├── run.py       # Coordinates the case workflow
+├── data/        # Reference data or observations, with loading and preparation code
+├── models/      # Network architectures and physical parameterizations
+├── training/    # Model fitting and baseline inference
+├── evaluation/  # Predictions, posterior summaries, calibration, and scoring
+└── plot/        # Case-specific figures and diagnostics
 ```
 
 The bundled baseline library and observation files for the inverse problems come from [NeuralUQ](https://github.com/Crunch-UQ4MI/neuraluq).

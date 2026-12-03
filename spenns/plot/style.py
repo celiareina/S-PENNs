@@ -19,6 +19,8 @@ REFERENCE_COLOR = "black"
 CALIBRATED_COLOR = UNCERTAINTY_COLOR_CALIBRATED
 CALIBRATED_BAND_ALPHA = 0.40
 PLOT_DPI = 800
+COMPARISON_AXIS_LABEL_SIZE = 24.0
+COMPARISON_HEADER_SIZE = 24.0
 
 
 def build_uncertainty_cmap(anchor_color: str, *, name: str):
@@ -64,6 +66,13 @@ def apply_publication_plot_style(
     )
 
 
+def ordered_legend_entries(ax: Any, ordered_labels: Sequence[str]) -> tuple[list[Any], list[str]]:
+    handles, labels = ax.get_legend_handles_labels()
+    handle_by_label = dict(zip(labels, handles))
+    visible_labels = [label for label in ordered_labels if label in handle_by_label]
+    return [handle_by_label[label] for label in visible_labels], visible_labels
+
+
 def add_shared_bottom_legend(
     fig: Any,
     ax: Any,
@@ -71,10 +80,7 @@ def add_shared_bottom_legend(
     *,
     fontsize: float,
 ) -> None:
-    handles, labels = ax.get_legend_handles_labels()
-    handle_by_label = {label: handle for handle, label in zip(handles, labels)}
-    visible_labels = [label for label in ordered_labels if label in handle_by_label]
-    visible_handles = [handle_by_label[label] for label in visible_labels]
+    visible_handles, visible_labels = ordered_legend_entries(ax, ordered_labels)
     if not visible_labels:
         raise ValueError("No requested legend labels are present on the source axis.")
     fig.legend(
@@ -120,10 +126,6 @@ METHOD_RL2E_COLORS = {
     "mc_dropout": "#D55E00",
     "spenns_half_normal": "#009E73",
 }
-
-
-def coverage_label_text(label: str) -> str:
-    return display_state_label(label)
 
 
 def three_ticks(v_min: float, v_max: float) -> list[float]:
@@ -196,31 +198,6 @@ def finite_color_limits(values: np.ndarray) -> tuple[float, float]:
     return vmin, vmax
 
 
-def three_log_ticks(values: np.ndarray) -> list[float]:
-    arr = np.asarray(values, dtype=np.float64)
-    finite_positive = arr[np.isfinite(arr) & (arr > 0.0)]
-    if finite_positive.size == 0:
-        return [1e-12, 1e-9, 1e-6]
-    v_min = float(np.min(finite_positive))
-    v_max = float(np.max(finite_positive))
-    if np.isclose(v_min, v_max):
-        return [v_min / 10.0, v_min, v_min * 10.0]
-    raw_ticks = [v_min, float(np.sqrt(v_min * v_max)), v_max]
-    rounded_ticks = sorted({round_log_tick_value(value) for value in raw_ticks})
-    return rounded_ticks if len(rounded_ticks) == 3 else raw_ticks
-
-
-def round_log_tick_value(value: float) -> float:
-    if not np.isfinite(value) or value <= 0.0:
-        return value
-    exponent = int(np.floor(np.log10(value)))
-    mantissa = value / (10.0**exponent)
-    rounded_mantissa = round(mantissa, 1)
-    if rounded_mantissa >= 10.0:
-        return 10.0** (exponent + 1)
-    return rounded_mantissa * (10.0**exponent)
-
-
 def scientific_tick_label(value: float) -> str:
     if not np.isfinite(value) or value <= 0.0:
         return ""
@@ -230,75 +207,6 @@ def scientific_tick_label(value: float) -> str:
     if mantissa_text == "1":
         return rf"$10^{{{exponent:d}}}$"
     return rf"${mantissa_text} \times 10^{{{exponent:d}}}$"
-
-
-def round_decimal_tick_value(value: float) -> float:
-    if not np.isfinite(value):
-        return value
-    if abs(value) >= 1.0:
-        return round(value, 1)
-    return round(value, 2)
-
-
-def decimal_tick_label(value: float) -> str:
-    if not np.isfinite(value):
-        return ""
-    if abs(value) >= 1.0:
-        return f"{value:.1f}"
-    return f"{value:.2f}"
-
-
-def apply_three_log_yticks(ax, values: np.ndarray) -> None:
-    _apply_log_yticks(
-        ax,
-        values,
-        tick_builder=three_log_ticks,
-        label_formatter=scientific_tick_label,
-        pad_decades=0.08,
-    )
-
-
-def apply_decimal_log_yticks(ax, values: np.ndarray) -> None:
-    ticks = three_log_ticks(values)
-    rounded_ticks = sorted({round_decimal_tick_value(value) for value in ticks})
-    if len(rounded_ticks) == len(ticks):
-        ticks = rounded_ticks
-    _apply_log_yticks(
-        ax,
-        values,
-        tick_builder=lambda _values: ticks,
-        label_formatter=decimal_tick_label,
-        pad_decades=0.06,
-    )
-
-
-def _apply_log_yticks(
-    ax,
-    values: np.ndarray,
-    *,
-    tick_builder,
-    label_formatter,
-    pad_decades: float,
-) -> None:
-    arr = np.asarray(values, dtype=np.float64)
-    finite_positive = arr[np.isfinite(arr) & (arr > 0.0)]
-    ticks = tick_builder(values)
-    ax.set_yscale("log")
-    if finite_positive.size > 0:
-        v_min = float(np.min(finite_positive))
-        v_max = float(np.max(finite_positive))
-        if np.isclose(v_min, v_max):
-            v_min /= 10.0
-            v_max *= 10.0
-        ax.set_ylim(
-            10.0 ** (np.log10(v_min) - pad_decades),
-            10.0 ** (np.log10(v_max) + pad_decades),
-        )
-    ax.set_yticks(ticks)
-    ax.yaxis.set_major_formatter(ticker.FuncFormatter(lambda value, _pos: label_formatter(float(value))))
-    ax.yaxis.set_minor_locator(NullLocator())
-    ax.yaxis.set_minor_formatter(NullFormatter())
-    ax.minorticks_off()
 
 
 def apply_decade_log_yticks(ax, values: np.ndarray, *, max_ticks: int = 5) -> None:

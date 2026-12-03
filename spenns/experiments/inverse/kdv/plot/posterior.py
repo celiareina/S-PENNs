@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from spenns.experiments.inverse import relative_l2_error
+from ..evaluation.snapshots import SNAPSHOT_TIMES, snapshot_statistics
 
 
 def save_parameter_hist(samples, name, filename):
@@ -29,38 +29,27 @@ def save_snapshot_plot(
     t_u_train,
     u_train,
     filename,
-    snapshot_times=(-1.5, 0.4),
+    snapshot_times=SNAPSHOT_TIMES,
 ):
     import matplotlib.pyplot as plt
 
-    x_grid = np.asarray(x_test).reshape(np.unique(t_test).size, -1)
-    values = np.asarray(u_samples).reshape(-1, *x_grid.shape)
-    mean_values = np.mean(values, axis=0)
-    std_values = np.std(values, axis=0)
-
-    t_grid = np.asarray(t_test).reshape(x_grid.shape)
-    u_grid = np.asarray(u_test).reshape(x_grid.shape)
+    t_grid, u_grid, indices, mean, std, errors = snapshot_statistics(u_samples, t_test, u_test, snapshot_times)
+    x_grid = np.asarray(x_test).reshape(t_grid.shape)
 
     fig, axes = plt.subplots(1, len(snapshot_times), figsize=(14, 6), dpi=120, sharey=True)
     if len(snapshot_times) == 1:
         axes = [axes]
 
-    rl2e_values = []
     train_t_values = np.asarray(t_u_train).ravel()
     train_x_values = np.asarray(x_u_train).ravel()
     train_u_values = np.asarray(u_train).ravel()
 
-    for ax, snapshot_time in zip(axes, snapshot_times):
-        time_index = int(np.argmin(np.abs(t_grid[:, 0] - snapshot_time)))
+    for ax, time_index, snapshot_mean, snapshot_std, snapshot_rl2e in zip(axes, indices, mean, std, errors):
         current_t = float(t_grid[time_index, 0])
         mask = np.isclose(train_t_values, current_t)
         current_x = train_x_values[mask]
         current_u = train_u_values[mask]
-        snapshot_mean = mean_values[time_index, :]
-        snapshot_std = std_values[time_index, :]
         snapshot_target = u_grid[time_index, :]
-        snapshot_rl2e = relative_l2_error(snapshot_mean, snapshot_target)
-        rl2e_values.append(snapshot_rl2e)
 
         ax.plot(x_grid[time_index, :], snapshot_mean, "r--", linewidth=1.5, label="Posterior mean")
         ax.fill_between(
@@ -81,4 +70,14 @@ def save_snapshot_plot(
     fig.tight_layout()
     fig.savefig(filename, dpi=200, bbox_inches="tight")
     plt.close(fig)
-    return np.asarray(snapshot_times, dtype=np.float32), np.asarray(rl2e_values, dtype=np.float32)
+    return np.asarray(snapshot_times, dtype=np.float32), errors
+
+
+def render(data, posterior, output_dir):
+    output_dir.mkdir(parents=True, exist_ok=True)
+    save_parameter_hist(np.exp(posterior["logk_1_samples"]), "k_1", output_dir / "kdv_parameter_k1_hist.png")
+    save_parameter_hist(np.exp(posterior["logk_2_samples"]), "k_2", output_dir / "kdv_parameter_k2_hist.png")
+    save_snapshot_plot(
+        posterior["u_samples"], data["x_test"], data["t_test"], data["u_test"],
+        data["x_u_train"], data["t_u_train"], data["u_train"], filename=output_dir / "kdv_snapshot_fit.png",
+    )

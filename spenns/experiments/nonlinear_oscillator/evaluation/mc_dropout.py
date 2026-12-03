@@ -9,7 +9,7 @@ import jax
 import jax.numpy as jnp
 from tqdm import tqdm
 
-from spenns.random_seeds import folded_key_grid, seed_manifest
+from spenns.numerics.random_seeds import folded_key_grid, seed_manifest
 from spenns.uq.artifacts import build_artifact_stem, resolve_iteration_suffix
 from .metrics import (
     FORECAST_TIME_START_IDX,

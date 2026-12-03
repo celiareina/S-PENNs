@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 from ..config import DATA_DIR, Config, configure_precision, enforce_gpu0_only_environment
 
@@ -16,12 +16,12 @@ import jax.numpy as jnp
 import flax.linen as nn
 from flax import serialization
 import optax
-from spenns.SOAP import soap
+from spenns.numerics.soap import soap
 
 from spenns.experiments.nonlinear_oscillator.evaluation.metrics import require_finite_training, validate_parameters
-from spenns.training_progress import should_update_progress_postfix
-from spenns.random_seeds import set_process_seed as set_seed
-from spenns.experiments.nonlinear_oscillator.trajectory_data import SplitCache, load_raw_trajectories, prepare_data_from_cache
+from spenns.experiments import should_update_progress_postfix
+from spenns.numerics.random_seeds import set_process_seed as set_seed
+from spenns.experiments.nonlinear_oscillator.data.trajectory import SplitCache, load_raw_trajectories, prepare_data_from_cache
 from ..models.epinet import GENERIC as EpinetGENERIC, PartialInputConvexPotential
 
 

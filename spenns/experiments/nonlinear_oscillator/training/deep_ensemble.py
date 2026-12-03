@@ -10,7 +10,7 @@ import numpy as np
 import jax
 import jax.numpy as jnp
 
-from spenns.random_seeds import seed_manifest
+from spenns.numerics.random_seeds import seed_manifest
 from spenns.uq.artifacts import build_artifact_stem, resolve_iteration_suffix
 from spenns.experiments.nonlinear_oscillator.config import Config
 from spenns.experiments.nonlinear_oscillator.models.GENERIC import GENERIC

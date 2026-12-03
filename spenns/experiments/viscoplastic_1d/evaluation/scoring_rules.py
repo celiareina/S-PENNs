@@ -10,17 +10,13 @@ import numpy as np
 from spenns.experiments.viscoplastic_1d.config import OUTPUT_DIR, digest
 from .phase_metrics import FIELD_NAMES, PHASE_NAMES
 from .validate_predictions import numerical_artifact_names, test_sample_counts, validate_evaluation_outputs
-from spenns.uq.methods import normalize_uq_method
+from spenns.uq import normalize_uq_method
+from spenns.uq.artifacts import load_npz
 
 DEFAULT_RESULTS_ROOT = OUTPUT_DIR / "results"
 METHOD_LABELS = {"spenns_half_normal": "S-PENNs (half-normal)", "spenns_uniform": "S-PENNs (uniform)",
                  "spenns_exponential": "S-PENNs (exponential)",
                  "deep_ensemble": "Deep ensembles", "mc_dropout": "MC dropout"}
-
-
-def load_npz(path: Path) -> dict:
-    with np.load(path, allow_pickle=False) as saved:
-        return dict(saved)
 
 
 def read_evaluation(path: Path) -> dict:

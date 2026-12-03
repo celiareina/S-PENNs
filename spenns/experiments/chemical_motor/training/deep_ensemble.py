@@ -10,7 +10,7 @@ import numpy as np
 import jax
 import jax.numpy as jnp
 
-from spenns.random_seeds import seed_manifest
+from spenns.numerics.random_seeds import seed_manifest
 from spenns.uq.artifacts import build_artifact_stem, resolve_iteration_suffix
 from spenns.experiments.chemical_motor.config import Config
 from spenns.experiments.chemical_motor.models.GENERIC import GENERIC

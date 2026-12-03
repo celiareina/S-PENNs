@@ -49,3 +49,15 @@ def save_state_plot(train_t, train_y, test_t, test_y, sample_predictions, ylabel
     fig.tight_layout()
     fig.savefig(filename, dpi=200, bbox_inches="tight")
     plt.close(fig)
+
+
+def render(data: dict, posterior: dict, output_dir: Path) -> None:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    save_parameter_hist(posterior["a_samples"], "a", output_dir / "ko_parameter_a_hist.png")
+    save_parameter_hist(posterior["b_samples"], "b", output_dir / "ko_parameter_b_hist.png")
+    for index, observed in enumerate((slice(None), slice(7), slice(None))):
+        save_state_plot(
+            data["t_u_train"][observed], data["u_train"][observed, index:index + 1],
+            data["t_test"], data["u_test"][:, index:index + 1], posterior["u_samples"][:, :, index],
+            ylabel=f"Mode {index + 1}", filename=output_dir / f"ko_mode{index + 1}_fit.png",
+        )

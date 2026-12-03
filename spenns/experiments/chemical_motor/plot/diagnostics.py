@@ -18,40 +18,33 @@ from matplotlib import ticker
 from matplotlib.legend_handler import HandlerTuple
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
-from matplotlib.ticker import NullFormatter, NullLocator
-from spenns.uq.artifacts import build_artifact_stem
+from spenns.uq.artifacts import build_artifact_stem, load_npz
 
-from .comparison import (
-    COMPARISON_AXIS_LABEL_SIZE,
-    baseline_pairing_strategy_key,
-    decode_existing_plot_paths,
-    is_field_mode_data,
-    normalize_baseline_method,
-)
 from spenns.plot.prediction_diagnostics import (
-    apply_compact_prediction_legend,
     plot_prediction_curve_axis,
     save_combined_curve_plot,
     save_coverage_curve_plot,
 )
 from spenns.plot.result_files import (
     artifact_with_optional_suffix,
+    baseline_pairing_strategy_key,
+    decode_existing_plot_paths,
     discover_uq_results,
-    load_npz,
+    is_field_mode_data,
+    normalize_baseline_method,
     parse_result_tag,
     safe_float,
+    unique_resolved_paths,
     uses_prediction_only_replot,
 )
 from spenns.plot.style import (
-    CALIBRATED_COLOR,
+    COMPARISON_AXIS_LABEL_SIZE,
     PLOT_DPI,
     PREDICTION_COLOR,
-    REFERENCE_COLOR,
     UNCERTAINTY_CMAP_CALIBRATED,
     UNCERTAINTY_CMAP_UNCALIBRATED,
     add_sci_colorbar,
     apply_decade_log_yticks,
-    apply_decimal_log_yticks,
     apply_publication_plot_style,
     build_scaled_formatter_and_exponent,
     display_state_label,
@@ -542,9 +535,9 @@ def _recompute_missing_epinet_law_diagnostics_npz(
     import jax.numpy as jnp
     from flax import serialization
 
-    from spenns.experiments.base_checkpoint import base_run_tag_from_model_dir
+    from spenns.uq.checkpoints import base_run_tag_from_model_dir
     from ..config import configure_precision, get_config
-    from spenns.experiments.chemical_motor.trajectory_data import load_base_model_config, load_split_cache
+    from spenns.experiments.chemical_motor.data.trajectory import load_base_model_config, load_split_cache
     from ..models.epinet import GENERIC as EpinetGENERIC, PartialInputConvexPotential
     from spenns.experiments.chemical_motor.training.epinet import (
         EpinetState,
@@ -1541,15 +1534,10 @@ def replot_diagnostics_collection(*, uq_paths: list[Path]) -> list[tuple[str, li
     """Replot chemical motor diagnostics from saved UQ result files."""
     normalized_paths: list[Path] = []
     epinet_paths: list[Path] = []
-    seen_paths: set[Path] = set()
-    for path in uq_paths:
-        resolved = path.resolve()
+    for resolved in unique_resolved_paths(uq_paths):
         if not resolved.is_file():
             continue
-        if resolved in seen_paths:
-            continue
         raw_method, _strategy, _iter_suffix = parse_result_tag(resolved)
-        seen_paths.add(resolved)
         normalized_paths.append(resolved)
         if normalize_baseline_method(raw_method) == "epinet":
             epinet_paths.append(resolved)

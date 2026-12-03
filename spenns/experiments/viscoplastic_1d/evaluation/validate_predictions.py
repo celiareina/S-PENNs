@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from .calibration import ALPHA_LEVELS
-from spenns.experiments.viscoplastic_1d.float32_arrays import assert_float32
+from spenns.uq.artifacts import assert_float32
 
 
 def numerical_artifact_names(test_indices, calibrated: bool, discarded_test_sample_indices=None) -> set[str]:

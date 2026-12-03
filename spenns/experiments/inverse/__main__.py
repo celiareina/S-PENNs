@@ -6,14 +6,15 @@ import os
 
 
 INVERSE_MODULES = {
-    "ko": "spenns.experiments.inverse.ko.epinet",
-    "kdv": "spenns.experiments.inverse.kdv.epinet",
+    "ko": "spenns.experiments.inverse.ko.run",
+    "kdv": "spenns.experiments.inverse.kdv.run",
 }
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run packaged S-PENN inverse problem examples.")
     parser.add_argument("--problem", required=True, choices=tuple(INVERSE_MODULES))
+    parser.add_argument("--method", choices=("epinet", "hmc"), default="epinet")
     parser.add_argument("--seed", type=int, default=None)
     return parser
 
@@ -30,7 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     _set_seed_environment(args.seed)
     module = importlib.import_module(INVERSE_MODULES[args.problem])
-    module.main()
+    module.main(args.method)
     return 0
 
 

@@ -10,7 +10,7 @@ import jax.numpy as jnp
 from matplotlib import pyplot as plt
 from tqdm import tqdm
 
-from spenns.random_seeds import seed_manifest
+from spenns.numerics.random_seeds import seed_manifest
 from spenns.uq.artifacts import build_artifact_stem, resolve_iteration_suffix
 from spenns.uq.scoring import FORECAST_TIME_START_IDX
 from spenns.uq.trajectory_scores import (

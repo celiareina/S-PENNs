@@ -16,11 +16,11 @@ import jax.numpy as jnp
 from flax import serialization
 from flax.training import train_state
 import optax
-from spenns.SOAP import soap
+from spenns.numerics.soap import soap
 
-from spenns.training_progress import should_update_progress_postfix
+from spenns.experiments import should_update_progress_postfix
 from .batching import mean_in_batches
-from spenns.experiments.viscoplastic_1d.trajectory_data import (
+from spenns.experiments.viscoplastic_1d.data.trajectory import (
     BaseModelConfig,
     SplitCache,
     TrajectoryDataset,
@@ -30,7 +30,7 @@ from spenns.experiments.viscoplastic_1d.trajectory_data import (
     save_base_model_config,
 )
 from .backbone import set_seed, build_model_from_stats
-from spenns.experiments.viscoplastic_1d.float32_arrays import assert_float32
+from spenns.uq.artifacts import assert_float32
 from .loss_monitor import checked_loss, require_finite_loss, write_progress
 
 

@@ -11,7 +11,7 @@ import numpy as np
 import jax
 import jax.numpy as jnp
 
-from spenns.experiments.viscoplastic_1d.trajectory_data import split_z_array_time
+from spenns.experiments.viscoplastic_1d.data.trajectory import split_z_array_time
 from .time_integrators import (
     forward_euler_rollout,
     implicit_midpoint_rollout,

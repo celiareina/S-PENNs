@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from spenns.uq.methods import normalize_uq_method
+from spenns.uq import normalize_uq_method
 
 
 EXPERIMENT_MODULES = {
@@ -16,7 +16,7 @@ EXPERIMENT_MODULES = {
     "viscoplastic_2d": "spenns.experiments.viscoplastic_2d.run",
 }
 STAGED_OPTIONS = (
-    "stage", "prepared_dir", "base_model", "reference_data", "calibration_data", "dt", "output_dt", "batch_size",
+    "prepared_dir", "base_model", "reference_data", "calibration_data", "dt", "output_dt", "batch_size",
     "base_validation_interval", "sample_batch_size", "trajectory_batch_size", "chunk_frames",
 )
 EPISTEMIC_IDX_DISTRIBUTION_CHOICES = (
@@ -66,9 +66,11 @@ def build_parser(*, experiment: str | None = None) -> argparse.ArgumentParser:
     parser.add_argument("--uq-num-samples", type=int, default=None)
     parser.add_argument("--cp-std-enabled", action="store_true")
     parser.add_argument("--cp-std-alpha", type=float, default=None)
-    group = parser.add_argument_group("Staged workflows (viscoplastic_1d and viscoplastic_2d)")
-    group.add_argument("--stage", choices=("all", "train", "evaluate"),
-                       help="Train and evaluate (default: all), train only, or evaluate saved checkpoints.")
+    parser.add_argument("--stage", choices=("all", "train", "evaluate"),
+                        help="Train and evaluate (default: all), train only, or evaluate saved checkpoints.")
+    parser.add_argument("--released-checkpoint", action="store_true",
+                        help="Evaluate a checkpoint bundled with the selected example.")
+    group = parser.add_argument_group("Viscoplastic workflows")
     group.add_argument("--prepared-dir", type=Path, help="Reuse an audited training cache for a new fit.")
     group.add_argument("--base-model", type=Path, help="Reuse a complete frozen viscoplastic_2d backbone directory.")
     group.add_argument("--reference-data", type=Path,
@@ -110,12 +112,26 @@ def _compare_motor_methods(args: argparse.Namespace) -> None:
 def main(argv: list[str] | None = None, *, experiment: str | None = None) -> int:
     parser = build_parser(experiment=experiment)
     args = parser.parse_args(argv)
-    if args.experiment not in ("viscoplastic_1d", "viscoplastic_2d"):
+    ode = args.experiment in ("chemical_motor", "nonlinear_oscillator")
+    if args.released_checkpoint and args.stage != "evaluate":
+        parser.error("--released-checkpoint requires --stage evaluate")
+    if ode:
         if args.data_dir is not None:
             parser.error("--data-dir applies only to viscoplastic_1d and viscoplastic_2d")
         supplied = ["--" + name.replace("_", "-") for name in STAGED_OPTIONS if getattr(args, name) is not None]
         if supplied:
             parser.error(f"{', '.join(supplied)} apply only to viscoplastic_1d and viscoplastic_2d")
+        if args.stage == "evaluate":
+            training_options = ("seed", "base_seed", "epinet_seed", "split_seed", "base_epochs", "epinet_epochs",
+                                "ensemble_members", "mc_dropout_rate")
+            if any(getattr(args, name) is not None for name in training_options):
+                parser.error("--stage evaluate uses the checkpoint's training settings")
+    if args.released_checkpoint and args.run_tag_suffix:
+        parser.error("Bundled checkpoint evaluation uses the published run tag")
+    if args.released_checkpoint and args.experiment != "viscoplastic_1d" and (
+        args.cp_std_enabled or args.cp_std_alpha is not None
+    ):
+        parser.error("This bundled checkpoint evaluation uses its published calibration settings")
     if args.experiment != "viscoplastic_1d" and args.resume_calibration:
         parser.error("--resume-calibration applies only to viscoplastic_1d")
     compare_motor = args.experiment == "chemical_motor" and args.method == "all"

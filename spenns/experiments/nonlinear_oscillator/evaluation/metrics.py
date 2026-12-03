@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 from pathlib import Path
 
 import jax
 import jax.numpy as jnp
 import numpy as np
 
+from spenns.uq.cp_std import conformal_rank
 from spenns.uq.scoring import FORECAST_TIME_START_IDX
 from spenns.uq.trajectory_scores import quantile, compute_component_crps, compute_component_rl2e, compute_energy_score
 
@@ -71,7 +71,7 @@ def reduce_rollout_mean_std(values, *, sample_axis: int) -> tuple[np.ndarray, np
 def _conformal_quantile(scores: np.ndarray, alpha: float) -> np.ndarray:
     if not 0 < alpha < 1:
         raise ValueError("Require 0 < alpha < 1.")
-    rank = math.ceil((len(scores) + 1) * (1 - float(alpha)))
+    rank = conformal_rank(len(scores), float(alpha))
     if rank > len(scores):
         raise ValueError("Insufficient calibration trajectories for a finite conformal quantile.")
     return np.partition(scores, rank - 1, axis=0)[rank - 1]

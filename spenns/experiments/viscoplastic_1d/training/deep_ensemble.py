@@ -10,10 +10,10 @@ import numpy as np
 import jax
 import jax.numpy as jnp
 
-from spenns.random_seeds import seed_manifest
+from spenns.numerics.random_seeds import seed_manifest
 from spenns.uq.artifacts import build_artifact_stem, resolve_iteration_suffix
 from spenns.experiments.viscoplastic_1d.config import Config
-from spenns.experiments.viscoplastic_1d.trajectory_data import TrajectoryDataset
+from spenns.experiments.viscoplastic_1d.data.trajectory import TrajectoryDataset
 from spenns.experiments.viscoplastic_1d.evaluation.rollout import make_rollout_with_epistemic_predictor
 from .backbone import build_model_from_stats, train_base
 

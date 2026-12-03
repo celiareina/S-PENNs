@@ -1,11 +1,16 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 import csv
+from dataclasses import dataclass
 import hashlib
 import json
 from pathlib import Path
+import re
 
-from spenns.uq.methods import (
+import numpy as np
+
+from spenns.uq import (
     SUPPORTED_UQ_METHODS,
     UQMethod,
     UQ_METHOD_DEEP_ENSEMBLE,
@@ -15,12 +20,6 @@ from spenns.uq.methods import (
     normalize_uq_method,
 )
 
-PREDICTION_ONLY_FIELD_PLOT_METHODS = frozenset(
-    {
-        UQ_METHOD_DEEP_ENSEMBLE,
-        UQ_METHOD_MC_DROPOUT,
-    }
-)
 ARTIFACT_METHOD_TOKENS = {
     UQ_METHOD_EPINET: "spenns",
     UQ_METHOD_DEEP_ENSEMBLE: "deep_ensemble",
@@ -51,6 +50,10 @@ ARTIFACT_PREFIX_ALIASES = {
     "viscoplasticRL2E": "spenns_rl2e",
 }
 UQ_RESULT_GLOBS = ("spenns_uq_*.npz", "*_uq_results_*.npz")
+BENCHMARK_TRAIN_COUNT_RE = re.compile(r"(?:^|_)ntrain\d+(?:_|$)")
+EPINET_BENCHMARK_STRATEGY_RE = re.compile(
+    r"^(?:epinet|spenns)_ntrain\d+_(half_normal|uniform|exponential|normal)(?:_|$)"
+)
 
 
 def artifact_method_token(uq_method: str | UQMethod) -> str:
@@ -157,6 +160,58 @@ def parse_uq_result_name(uq_results_path: Path) -> tuple[UQMethod, str, str]:
     return normalize_uq_method(raw_method), strategy, iter_suffix
 
 
+@dataclass(frozen=True)
+class ResultTag:
+    method: UQMethod
+    strategy: str
+    iter_suffix: str
+
+
+def validate_new_benchmark_result_tag(
+    *,
+    method: str | UQMethod,
+    strategy: str,
+    iter_suffix: str,
+    path: Path,
+) -> None:
+    method = normalize_uq_method(method)
+    if BENCHMARK_TRAIN_COUNT_RE.search(strategy) is None:
+        return
+    if iter_suffix:
+        raise ValueError(
+            f"{path.name} does not follow the new benchmark naming convention. "
+            "Benchmark result filenames must not include an _iter_* suffix."
+        )
+    if method == UQMethod.EPINET and EPINET_BENCHMARK_STRATEGY_RE.match(strategy) is None:
+        raise ValueError(
+            f"{path.name} does not follow the new benchmark naming convention. "
+            "Benchmark S-PENNs strategies must include the explicit distribution tag, "
+            "for example spenns_ntrain50_normal."
+        )
+
+
+def parse_train_count(strategy: str, path: Path) -> int | None:
+    match = re.search(r"ntrain(\d+)", strategy)
+    if match is not None:
+        return int(match.group(1))
+    for part in path.parts:
+        match = re.fullmatch(r"(\d+)_train_traj", part)
+        if match is not None:
+            return int(match.group(1))
+    return None
+
+
+def parse_result_tag(uq_results_path: Path) -> ResultTag:
+    method, strategy, iter_suffix = parse_uq_result_name(uq_results_path)
+    validate_new_benchmark_result_tag(
+        method=method,
+        strategy=strategy,
+        iter_suffix=iter_suffix,
+        path=uq_results_path,
+    )
+    return ResultTag(method=method, strategy=strategy, iter_suffix=iter_suffix)
+
+
 def discover_uq_result_artifacts(results_root: Path) -> list[Path]:
     candidates_by_path: dict[Path, None] = {}
     for pattern in UQ_RESULT_GLOBS:
@@ -164,10 +219,6 @@ def discover_uq_result_artifacts(results_root: Path) -> list[Path]:
             if path.is_file():
                 candidates_by_path[path.resolve()] = None
     return sorted(candidates_by_path)
-
-
-def uses_prediction_only_field_plot(uq_method: str) -> bool:
-    return normalize_uq_method(uq_method) in PREDICTION_ONLY_FIELD_PLOT_METHODS
 
 
 def append_log(log_path: Path, row: dict) -> None:
@@ -195,6 +246,53 @@ def append_log(log_path: Path, row: dict) -> None:
         writer.writerow(row)
 
 
+def load_npz(path: Path) -> dict[str, np.ndarray]:
+    with np.load(path, allow_pickle=False) as data:
+        return {key: data[key] for key in data.files}
+
+
+def matches_npz_metadata(archive, expected_metadata: Mapping[str, np.ndarray]) -> bool:
+    return all(
+        key in archive.files and np.array_equal(np.asarray(archive[key]), np.asarray(expected))
+        for key, expected in expected_metadata.items()
+    )
+
+
+def array_tree_fingerprint(tree) -> np.ndarray:
+    hasher = hashlib.blake2b(digest_size=16)
+    try:
+        from jax import tree_util
+    except Exception:
+        leaves = _tree_leaves(tree)
+    else:
+        leaves = tree_util.tree_leaves(tree)
+    for leaf in leaves:
+        if leaf is None:
+            continue
+        arr = np.asarray(leaf)
+        if arr.dtype.hasobject:
+            raise ValueError("Cannot fingerprint object-dtype arrays.")
+        arr = np.ascontiguousarray(arr)
+        hasher.update(str(arr.shape).encode("utf-8"))
+        hasher.update(str(arr.dtype).encode("utf-8"))
+        hasher.update(arr.view(np.uint8).tobytes())
+    return np.array(hasher.hexdigest())
+
+
+def _tree_leaves(tree) -> list:
+    if isinstance(tree, Mapping):
+        leaves = []
+        for key in sorted(tree):
+            leaves.extend(_tree_leaves(tree[key]))
+        return leaves
+    if isinstance(tree, (list, tuple)):
+        leaves = []
+        for value in tree:
+            leaves.extend(_tree_leaves(value))
+        return leaves
+    return [tree]
+
+
 def checksum(path: Path) -> str:
     with Path(path).open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
@@ -205,3 +303,29 @@ def write_json(path: Path, payload: dict) -> None:
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n")
     temporary.replace(path)
+
+
+def assert_float32(tree) -> None:
+    if isinstance(tree, Mapping):
+        for value in tree.values():
+            assert_float32(value)
+    elif isinstance(tree, (list, tuple)):
+        for value in tree:
+            assert_float32(value)
+    elif hasattr(tree, "dtype") and np.issubdtype(tree.dtype, np.floating):
+        if tree.dtype != np.float32:
+            raise TypeError(f"Expected float32 array, found {tree.dtype}")
+
+
+def save_float32_npz(path: Path, **values) -> None:
+    """Store numeric scalars as float32 as well as the already-checked arrays."""
+    assert_float32(values)
+    arrays = {}
+    for name, value in values.items():
+        array = np.asarray(value)
+        if np.issubdtype(array.dtype, np.floating):
+            array = array.astype(np.float32)
+        if np.issubdtype(array.dtype, np.number) and not np.isfinite(array).all():
+            raise FloatingPointError(f"Nonfinite {name}; refusing to save {path}.")
+        arrays[name] = array
+    np.savez_compressed(path, **arrays)

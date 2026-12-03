@@ -19,7 +19,7 @@ from PIL import Image
 
 from spenns.plot.style import apply_publication_plot_style, shared_exponent_label
 from spenns.experiments.viscoplastic_2d.config import DEFAULT_DATA_ROOT, reference_config
-from spenns.experiments.viscoplastic_2d.trajectory_data import load_collection, load_mesh
+from spenns.experiments.viscoplastic_2d.data.trajectory import load_collection, load_mesh
 from spenns.experiments.viscoplastic_2d.data.fem import Mesh
 from spenns.uq.artifacts import checksum, write_json
 

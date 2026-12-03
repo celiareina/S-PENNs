@@ -15,15 +15,15 @@ from matplotlib import pyplot as plt
 from matplotlib import ticker
 
 from ..config import RESULTS_DIR as DEFAULT_RESULTS_DIR
-from spenns.plot.prediction_diagnostics import plot_coverage_axis, plot_prediction_curve_axis
-from spenns.plot.result_files import (
-    artifact_with_optional_suffix,
-    decode_plot_path,
-    discover_uq_results,
-    load_npz,
-    parse_result_tag,
+from spenns.plot.prediction_diagnostics import (
+    plot_coverage_axis,
+    plot_prediction_curve_axis,
+    replot_method_comparison_collection,
 )
+from spenns.plot.result_files import discover_uq_results
 from spenns.plot.style import (
+    COMPARISON_AXIS_LABEL_SIZE,
+    COMPARISON_HEADER_SIZE,
     CALIBRATED_COLOR,
     PLOT_DPI,
     PREDICTION_COLOR,
@@ -34,127 +34,16 @@ from spenns.plot.style import (
     three_ticks,
 )
 
-COMPARISON_METHODS = ("deep_ensemble", "mc_dropout", "epinet")
 COMPARISON_ROW_LABELS = {
     "deep_ensemble": "Deep ensembles",
     "mc_dropout": "MC dropout",
     "epinet": "S-PENNs",
     "coverage": "Coverage",
 }
-LEGACY_BASELINE_OUTPUT_FILENAME = "baselines_results.png"
-COMPARISON_AXIS_LABEL_SIZE = 24.0
-COMPARISON_HEADER_SIZE = 24.0
-
-BASELINE_METHOD_ALIASES = {
-    "ensemble": "deep_ensemble",
-    "deep_ensemble": "deep_ensemble",
-    "mc_dropout": "mc_dropout",
-    "epinet": "epinet",
-    "spenns": "epinet",
-}
-EPINET_DISTRIBUTION_TOKENS = (
-    ("half", "normal"),
-    ("uniform",),
-    ("exponential",),
-    ("normal",),
-)
 
 COMPARISON_OUTPUT_FILENAME = "nonlinearOscillatorMain.png"
 
-EPINET_MAIN_COMPARISON_DISTRIBUTION = "half_normal"
-EPINET_DISTRIBUTIONS = ("half_normal", "uniform", "exponential", "normal")
 MAIN_TICK_LABEL_SIZE = 22.0
-
-
-def normalize_baseline_method(method: str) -> str:
-    return BASELINE_METHOD_ALIASES.get(method, method)
-
-
-def baseline_pairing_strategy_key(*, method: str, strategy: str) -> str:
-    normalized_method = normalize_baseline_method(method)
-    candidate_prefixes = [f"{normalized_method}_"]
-    if method != normalized_method:
-        candidate_prefixes.append(f"{method}_")
-    if normalized_method == "epinet":
-        candidate_prefixes.append("spenns_")
-    for prefix in candidate_prefixes:
-        if strategy.startswith(prefix):
-            strategy_key = strategy[len(prefix):]
-            if normalized_method == "epinet":
-                return strip_epinet_distribution_from_strategy_key(strategy_key)
-            return strategy_key
-    return strategy
-
-
-def strip_epinet_distribution_from_strategy_key(strategy_key: str) -> str:
-    tokens = [token for token in str(strategy_key).split("_") if token]
-    for distribution_tokens in EPINET_DISTRIBUTION_TOKENS:
-        dist_len = len(distribution_tokens)
-        for idx in range(len(tokens) - dist_len + 1):
-            if tuple(tokens[idx : idx + dist_len]) != distribution_tokens:
-                continue
-            reduced_tokens = tokens[:idx] + tokens[idx + dist_len:]
-            return "_".join(reduced_tokens)
-    return strategy_key
-
-
-def is_field_mode_data(uq_data: dict[str, np.ndarray]) -> bool:
-    return ("n_nodes" in uq_data) and ("n_cells" in uq_data)
-
-
-def decode_existing_plot_paths(
-    *,
-    uq_results_path: Path,
-    uq_data: dict[str, np.ndarray],
-    method: str,
-    strategy: str,
-    iter_suffix: str,
-) -> tuple[Path, Path, Path]:
-    fallback_combined = artifact_with_optional_suffix(
-        uq_results_path,
-        prefix=f"{method}_uq_results",
-        strategy=strategy,
-        iter_suffix=iter_suffix,
-        extension="png",
-    )
-    fallback_pred = artifact_with_optional_suffix(
-        uq_results_path,
-        prefix=f"{method}_uq_predictions",
-        strategy=strategy,
-        iter_suffix=iter_suffix,
-        extension="png",
-    )
-    fallback_cov = artifact_with_optional_suffix(
-        uq_results_path,
-        prefix=f"{method}_coverage_vs_target",
-        strategy=strategy,
-        iter_suffix=iter_suffix,
-        extension="png",
-    )
-    combined_output = decode_plot_path(
-        uq_data.get("plot_output_path"),
-        parent_dir=uq_results_path.parent,
-        fallback=fallback_combined,
-    )
-    prediction_output = decode_plot_path(
-        uq_data.get("plot_prediction_path"),
-        parent_dir=uq_results_path.parent,
-        fallback=fallback_pred,
-    )
-    coverage_output = decode_plot_path(
-        uq_data.get("plot_coverage_path"),
-        parent_dir=uq_results_path.parent,
-        fallback=fallback_cov,
-    )
-    return combined_output, prediction_output, coverage_output
-
-
-def _epinet_distribution_from_strategy(strategy: str) -> str | None:
-    strategy_text = f"_{str(strategy).strip('_')}_"
-    for distribution in EPINET_DISTRIBUTIONS:
-        if f"_{distribution}_" in strategy_text:
-            return distribution
-    return None
 
 
 def _plot_comparison_prediction_curves(
@@ -365,84 +254,12 @@ def _plot_comparison_prediction_curves(
     plt.close(fig)
 
 
-def _comparison_output_path(
-    *,
-    uq_results_paths: tuple[Path, ...],
-) -> Path:
-    common_parent = uq_results_paths[0].parent.parent
-    if all(path.parent.parent == common_parent for path in uq_results_paths[1:]):
-        return common_parent / COMPARISON_OUTPUT_FILENAME
-    return uq_results_paths[0].parent / COMPARISON_OUTPUT_FILENAME
-
-
-def _replot_comparison_uq_results(
-    *,
-    deep_ensemble_path: Path,
-    mc_dropout_path: Path,
-    epinet_path: Path,
-) -> list[Path]:
-    deep_data = load_npz(deep_ensemble_path)
-    mc_data = load_npz(mc_dropout_path)
-    epinet_data = load_npz(epinet_path)
-    output_path = _comparison_output_path(
-        uq_results_paths=(deep_ensemble_path, mc_dropout_path, epinet_path),
-    )
-    legacy_output_path = output_path.with_name(LEGACY_BASELINE_OUTPUT_FILENAME)
-
-    # Only clean up comparison-specific outputs (not per-method diagnostics)
-    for candidate in (output_path, legacy_output_path):
-        if candidate.exists() and candidate.is_file():
-            candidate.unlink()
-
-    _plot_comparison_prediction_curves(
-        output_path=output_path,
-        deep_ensemble_data=deep_data,
-        mc_dropout_data=mc_data,
-        epinet_data=epinet_data,
-    )
-    return [output_path]
-
-
 def replot_comparison_collection(*, uq_paths: list[Path]) -> list[tuple[str, list[Path]]]:
-    """Find matching method triplets and generate comparison plots."""
-    normalized_paths: list[Path] = []
-    seen_paths: set[Path] = set()
-    for path in uq_paths:
-        resolved = path.resolve()
-        if resolved in seen_paths:
-            continue
-        seen_paths.add(resolved)
-        normalized_paths.append(resolved)
-
-    candidate_pairs: dict[tuple[str, str, str], dict[str, Path]] = {}
-    for path in normalized_paths:
-        raw_method, strategy, iter_suffix = parse_result_tag(path)
-        method = normalize_baseline_method(raw_method)
-        if method not in COMPARISON_METHODS:
-            continue
-        if (
-            method == "epinet"
-            and _epinet_distribution_from_strategy(strategy) != EPINET_MAIN_COMPARISON_DISTRIBUTION
-        ):
-            continue
-        uq_data = load_npz(path)
-        if is_field_mode_data(uq_data):
-            continue
-        strategy_key = baseline_pairing_strategy_key(method=raw_method, strategy=strategy)
-        candidate_pairs.setdefault((str(path.parent.parent), strategy_key, iter_suffix), {})[method] = path
-
-    replotted: list[tuple[str, list[Path]]] = []
-    for pair in candidate_pairs.values():
-        if not all(method in pair for method in COMPARISON_METHODS):
-            continue
-        outputs = _replot_comparison_uq_results(
-            deep_ensemble_path=pair["deep_ensemble"],
-            mc_dropout_path=pair["mc_dropout"],
-            epinet_path=pair["epinet"],
-        )
-        label = f"{pair['deep_ensemble']} + {pair['mc_dropout']} + {pair['epinet']}"
-        replotted.append((label, outputs))
-    return replotted
+    return replot_method_comparison_collection(
+        uq_paths=uq_paths,
+        output_filename=COMPARISON_OUTPUT_FILENAME,
+        render=_plot_comparison_prediction_curves,
+    )
 
 
 def main() -> None:

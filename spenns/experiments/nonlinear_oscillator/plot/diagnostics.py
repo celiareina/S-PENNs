@@ -19,15 +19,8 @@ from matplotlib.legend_handler import HandlerTuple
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 from matplotlib.ticker import NullFormatter, NullLocator
-from spenns.uq.artifacts import build_artifact_stem
+from spenns.uq.artifacts import build_artifact_stem, load_npz
 
-from .comparison import (
-    COMPARISON_AXIS_LABEL_SIZE,
-    baseline_pairing_strategy_key,
-    decode_existing_plot_paths,
-    is_field_mode_data,
-    normalize_baseline_method,
-)
 from spenns.plot.prediction_diagnostics import (
     apply_compact_prediction_legend,
     plot_prediction_curve_axis,
@@ -36,13 +29,18 @@ from spenns.plot.prediction_diagnostics import (
 )
 from spenns.plot.result_files import (
     artifact_with_optional_suffix,
+    baseline_pairing_strategy_key,
+    decode_existing_plot_paths,
     discover_uq_results,
-    load_npz,
+    is_field_mode_data,
+    normalize_baseline_method,
     parse_result_tag,
     safe_float,
+    unique_resolved_paths,
     uses_prediction_only_replot,
 )
 from spenns.plot.style import (
+    COMPARISON_AXIS_LABEL_SIZE,
     CALIBRATED_COLOR,
     PLOT_DPI,
     PREDICTION_COLOR,
@@ -51,7 +49,6 @@ from spenns.plot.style import (
     UNCERTAINTY_CMAP_UNCALIBRATED,
     add_sci_colorbar,
     apply_decade_log_yticks,
-    apply_decimal_log_yticks,
     apply_publication_plot_style,
     build_scaled_formatter_and_exponent,
     display_state_label,
@@ -1217,15 +1214,10 @@ def replot_diagnostics_collection(*, uq_paths: list[Path]) -> list[tuple[str, li
     """Replot nonlinear oscillator diagnostics from saved UQ result files."""
     normalized_paths: list[Path] = []
     epinet_paths: list[Path] = []
-    seen_paths: set[Path] = set()
-    for path in uq_paths:
-        resolved = path.resolve()
+    for resolved in unique_resolved_paths(uq_paths):
         if not resolved.is_file():
             continue
-        if resolved in seen_paths:
-            continue
         raw_method, _strategy, _iter_suffix = parse_result_tag(resolved)
-        seen_paths.add(resolved)
         normalized_paths.append(resolved)
         if normalize_baseline_method(raw_method) == "epinet":
             epinet_paths.append(resolved)

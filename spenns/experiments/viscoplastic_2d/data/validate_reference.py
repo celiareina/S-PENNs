@@ -9,7 +9,7 @@ import argparse
 import numpy as np
 from scipy.sparse.linalg import spsolve
 from ..config import ROOT, ReferenceConfig
-from ..trajectory_data import DERIVATIVE_TARGETS, finite_difference_rates
+from .trajectory import DERIVATIVE_TARGETS, finite_difference_rates
 from .fem import Mesh, elastic_stiffness, make_mesh, time_step_limit
 from .perzyna_dynamics import State, reference_rates
 from spenns.uq.artifacts import checksum, write_json
@@ -155,7 +155,7 @@ def main(argv=None):
         parser.error("Workers must be positive")
     with ProcessPoolExecutor(max_workers=args.workers, mp_context=get_context("spawn")) as executor:
         cases = list(executor.map(audit, repeat(cfg), repeat(args.refinement_factor), loads))
-    source_files = ("config.py", "trajectory_data.py", "data/fem.py", "data/perzyna_dynamics.py",
+    source_files = ("config.py", "data/trajectory.py", "data/fem.py", "data/perzyna_dynamics.py",
                     "data/generate_data.py", "data/validate_reference.py")
     result = dict(status="passed" if all(case["status"] == "passed" for case in cases) else "failed",
                   config=asdict(cfg), mesh=mesh_diagnostics(make_mesh(cfg), cfg), cases=cases,

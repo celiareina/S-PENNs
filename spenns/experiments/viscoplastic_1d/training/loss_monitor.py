@@ -9,6 +9,8 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
+from spenns.uq.artifacts import assert_float32
+
 
 def checked_loss(loss, *updates):
     """Propagate invalid gradients, weights or optimizer state to the host check."""
@@ -37,3 +39,9 @@ def require_finite_loss(loss, *, phase: str, epoch: int, directory: Path | None)
                        value=str(value), error=message)
         raise FloatingPointError(message)
     return value
+
+
+def require_finite_parameters(parameters) -> None:
+    assert_float32(parameters)
+    if not all(np.isfinite(np.asarray(leaf)).all() for leaf in jax.tree_util.tree_leaves(parameters)):
+        raise RuntimeError("Training produced non-finite parameters.")

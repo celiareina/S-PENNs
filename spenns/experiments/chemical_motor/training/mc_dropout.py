@@ -16,10 +16,10 @@ import jax.numpy as jnp
 from flax import serialization
 from flax.training import train_state
 import optax
-from spenns.SOAP import soap
+from spenns.numerics.soap import soap
 
-from spenns.training_progress import should_update_progress_postfix
-from spenns.experiments.chemical_motor.trajectory_data import (
+from spenns.experiments import should_update_progress_postfix
+from spenns.experiments.chemical_motor.data.trajectory import (
     BaseModelConfig,
     build_and_save_split_cache,
     build_split_cache_from_indices,

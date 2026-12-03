@@ -5,7 +5,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from spenns.random_seeds import sample_epistemic_index_tensor
+from spenns.numerics.random_seeds import sample_epistemic_index_tensor
 from .rollout import make_rollout_with_epistemic_predictor
 from spenns.experiments.viscoplastic_1d.training.epinet import make_epinet_predict_fn, sample_epistemic_idx
 

@@ -42,8 +42,8 @@ include = ["spenns", "spenns.*"]
 "spenns.experiments.chemical_motor.data" = ["dataset.npy", "split_indices.npz"]
 "spenns.experiments.viscoplastic_1d.data" = ["*.npz", "*.json", "evaluation/119cells_120nodes/*"]
 "spenns.experiments.viscoplastic_2d.data" = ["perforated_32x12/*", "perforated_64x24/*"]
-"spenns.experiments.inverse.ko" = ["data/KO_train.mat"]
-"spenns.experiments.inverse.kdv" = ["data/kdv_train.mat"]
+"spenns.experiments.inverse.ko.data" = ["KO_train.mat"]
+"spenns.experiments.inverse.kdv.data" = ["kdv_train.mat"]
 
 [tool.ruff]
 line-length = 120

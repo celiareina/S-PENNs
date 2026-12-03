@@ -9,18 +9,17 @@ from pathlib import Path
 import numpy as np
 from matplotlib import pyplot as plt
 
-from spenns.plot.result_files import load_npz as _load_npz
+from spenns.uq.artifacts import load_npz as _load_npz
 from spenns.plot.style import (
     METHOD_RL2E_COLORS as _METHOD_RL2E_COLORS,
     apply_decade_log_yticks as _apply_decade_log_yticks,
     build_scaled_formatter_and_exponent as _build_scaled_formatter_and_exponent,
-    coverage_label_text as _coverage_label_text,
     display_state_label as _display_state_label,
     finite_color_limits as _finite_reference_color_limits,
     shared_exponent_label as _shared_exponent_label,
     three_ticks as _three_ticks,
 )
-from spenns.experiments.viscoplastic_1d.float32_arrays import assert_float32
+from spenns.uq.artifacts import assert_float32
 from spenns.experiments.viscoplastic_1d.config import OUTPUT_DIR, method_directory
 
 
@@ -606,7 +605,7 @@ def plot_combined_rl2e_boxplots(
 
 
 def _replot_from_uq_results(*, uq_results_path: Path) -> list[Path]:
-    from .matched_mesh import PREDICTION_FILENAMES
+    from ..evaluation.results import PREDICTION_FILENAMES
 
     saved = _load_npz(uq_results_path)
     assert_float32(saved)

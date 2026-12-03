@@ -134,7 +134,7 @@ def prepare(data_dir: Path = DATA_DIR) -> dict:
     enforce_gpu0_only_environment()
     import jax.numpy as jnp
     from spenns.experiments.nonlinear_oscillator.plot.reference import plot_reference
-    from spenns.experiments.nonlinear_oscillator.trajectory_data import (
+    from spenns.experiments.nonlinear_oscillator.data.trajectory import (
         TrajectoryDataset,
         build_split_cache_from_indices,
         load_raw_trajectories,

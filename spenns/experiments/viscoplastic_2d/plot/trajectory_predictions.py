@@ -8,7 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from spenns.experiments.viscoplastic_2d.config import DEFAULT_RUN_ROOT
-from spenns.experiments.viscoplastic_2d.evaluation import validate_results
+from spenns.experiments.viscoplastic_2d.evaluation.checkpoint import validate_results
 
 DEFAULT_RESULTS_ROOT = DEFAULT_RUN_ROOT
 

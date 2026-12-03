@@ -2,14 +2,17 @@ from __future__ import annotations
 
 import argparse
 import json
-import time
+import subprocess
+import sys
 from dataclasses import asdict, replace
 from pathlib import Path
 
 from .config import (
+    ARTIFACT_ROOT,
     DATA_DIR,
     MODELS_DIR,
     RESULTS_DIR,
+    comparison_environment,
     enforce_gpu0_only_environment,
     get_config,
     verify_runtime,
@@ -19,55 +22,35 @@ enforce_gpu0_only_environment()
 
 import numpy as np
 
+from spenns.uq.checkpoints import RunCheckpoint
+
 from spenns.uq.artifacts import (
     UQ_METHOD_DEEP_ENSEMBLE,
     UQ_METHOD_EPINET,
     UQ_METHOD_MC_DROPOUT,
-    append_log,
     artifact_method_dir_name,
     build_artifact_stem,
     training_run_tag,
     normalize_uq_method,
     normalize_token,
-    resolve_iteration_suffix,
 )
-from spenns.random_seeds import seed_manifest
-from spenns.uq.scoring import FORECAST_TIME_START_IDX
-from spenns.experiments.base_checkpoint import base_checkpoint_paths
 from spenns.uq.artifacts import checksum, write_json
 from .evaluation.verify_run import source_hashes, validate_reference, verify_completed_run, verify_samples
 from spenns.experiments.nonlinear_oscillator.evaluation.physical_diagnostics import summarize as physical_diagnostics
-from spenns.experiments.nonlinear_oscillator.trajectory_data import (
+from spenns.experiments.nonlinear_oscillator.data.trajectory import (
     DEFAULT_FIXED_TEST_COUNT,
     DEFAULT_FIXED_VAL_COUNT,
     TrajectoryDataset,
     load_raw_trajectories,
     split_indices_fixed_holdout,
 )
-from spenns.experiments.nonlinear_oscillator.evaluation.backbone import run_base_evaluation
-from spenns.experiments.nonlinear_oscillator.evaluation.deep_ensemble import run_ensemble_uq_evaluation
-from spenns.experiments.nonlinear_oscillator.evaluation.mc_dropout import run_mc_dropout_uq_evaluation
-from spenns.experiments.nonlinear_oscillator.training.backbone import train_base
-from spenns.experiments.nonlinear_oscillator.training.deep_ensemble import train_deep_ensemble
-from spenns.experiments.nonlinear_oscillator.training.epinet import make_epinet_predict_fn, train_epinet
-from spenns.experiments.nonlinear_oscillator.training.mc_dropout import train_mc_dropout
-from spenns.experiments.nonlinear_oscillator.evaluation.epinet import run_epinet_uq_evaluation
 
-BENCHMARK_ROUND_INDEX = 0
-BENCHMARK_ARTIFACT_ITERATION_LABEL = ""
+from .evaluation.checkpoint import evaluate_method, evaluate_released, restore_run
+from .training.fit import train_method
+
+
 FIXED_CALIBRATION_COUNT = DEFAULT_FIXED_VAL_COUNT
 FIXED_TEST_COUNT = DEFAULT_FIXED_TEST_COUNT
-FIRST_TEST_TRAJECTORY_INDEX = 0
-
-
-def _format_rl2e_values(rl2e) -> str:
-    values = np.asarray(rl2e, dtype=np.float32).reshape(-1)
-    return "[" + ", ".join(f"{value:.6e}" for value in values) + "]"
-
-
-def _effective_uq_num_samples(config) -> int:
-    # Keep all stochastic UQ methods on a single, clamped sample-count source.
-    return max(1, int(config.benchmark.uq_num_samples))
 
 
 def _apply_overrides(config, args: argparse.Namespace):
@@ -148,259 +131,19 @@ def _split_dataset(raw_data: list[str], *, train_count: int, split_seed: int):
     )
 
 
-def _run_single_method(
-    *,
-    config,
-    uq_method: str,
-    run_tag: str,
-    raw_data: list[str],
-    train_idx: np.ndarray,
-    val_idx: np.ndarray,
-    test_idx: np.ndarray,
-    method_models_dir: Path,
-    method_results_dir: Path,
-) -> dict:
-    artifact_suffix = resolve_iteration_suffix(
-        iteration=BENCHMARK_ROUND_INDEX,
-        iteration_label=BENCHMARK_ARTIFACT_ITERATION_LABEL,
-    )
-    uq_num_samples = _effective_uq_num_samples(config)
-
-    if uq_method == UQ_METHOD_EPINET:
-        base_paths = base_checkpoint_paths(
-            method_models_dir,
-            num_train_trajectories=config.base.num_train_trajectories,
-        )
-        epinet_path = method_models_dir / f"{build_artifact_stem('epinet', run_tag, suffix=artifact_suffix)}.msgpack"
-
-        t0 = time.perf_counter()
-        train_outputs = train_base(
-            train_idx=train_idx,
-            val_idx=val_idx,
-            test_idx=test_idx,
-            cache_path=base_paths.cache_path,
-            model_out_path=base_paths.model_path,
-            base_model_config_path=base_paths.config_path,
-            base_metadata_path=base_paths.metadata_path,
-            results_dir=method_results_dir,
-            config=config,
-            raw_data=raw_data,
-        )
-        base_train_elapsed_sec = float(time.perf_counter() - t0)
-        timing_path = method_models_dir / "base_training.json"
-        if timing_path.exists():
-            timing = json.loads(timing_path.read_text())
-            if timing["checkpoint_sha256"] != checksum(base_paths.model_path):
-                raise ValueError("Backbone timing belongs to another checkpoint.")
-            base_train_elapsed_sec = timing["training_seconds"]
-        else:
-            write_json(timing_path, {"training_seconds": base_train_elapsed_sec,
-                                    "checkpoint_sha256": checksum(base_paths.model_path)})
-
-        base_eval = run_base_evaluation(
-            params=train_outputs.params,
-            stats=train_outputs.stats,
-            results_dir=method_results_dir,
-            iteration=BENCHMARK_ROUND_INDEX,
-            strategy=run_tag,
-            config=config,
-            sample_index=FIRST_TEST_TRAJECTORY_INDEX,
-        )
-        if base_eval is None:
-            raise RuntimeError("Base evaluation returned None.")
-        print(
-            "Base RL2E (first test trajectory): "
-            f"{_format_rl2e_values(base_eval.rl2e)}"
-        )
-
-        t0 = time.perf_counter()
-        epinet_state = train_epinet(
-            base_params=train_outputs.params,
-            split_cache=train_outputs.split_cache,
-            stats=train_outputs.stats,
-            epinet_out_path=epinet_path,
-            results_dir=method_results_dir,
-            config=config,
-            raw_data=raw_data,
-        )
-        train_elapsed_sec = base_train_elapsed_sec + float(time.perf_counter() - t0)
-
-        uq_eval = run_epinet_uq_evaluation(
-            epinet_state,
-            results_dir=method_results_dir,
-            iteration=BENCHMARK_ROUND_INDEX,
-            strategy=run_tag,
-            num_samples=uq_num_samples,
-            sample_index=FIRST_TEST_TRAJECTORY_INDEX,
-            predict_fn=make_epinet_predict_fn(epinet_state),
-            iteration_label=BENCHMARK_ARTIFACT_ITERATION_LABEL,
-            run_structure_diagnostics=True,
-        )
-        if uq_eval is None:
-            raise RuntimeError("S-PENNs evaluation returned None.")
-        print(
-            "Epinet mean prediction RL2E (first test trajectory): "
-            f"{_format_rl2e_values(uq_eval.rl2e)}"
-        )
-        method_metrics = {
-            "epinet_degeneracy": float(
-                epinet_state.training_metrics.get("epinet_degeneracy_value", float("nan"))
-            ),
-            "ensemble_member_count": np.nan,
-            "mc_dropout_rate": np.nan,
-        }
-    elif uq_method == UQ_METHOD_DEEP_ENSEMBLE:
-        t0 = time.perf_counter()
-        ensemble_state = train_deep_ensemble(
-            train_idx=train_idx,
-            val_idx=val_idx,
-            test_idx=test_idx,
-            iteration=BENCHMARK_ROUND_INDEX,
-            iteration_label=BENCHMARK_ARTIFACT_ITERATION_LABEL,
-            run_tag=run_tag,
-            models_dir=method_models_dir,
-            results_dir=method_results_dir,
-            config=config,
-            raw_data=raw_data,
-        )
-        train_elapsed_sec = float(time.perf_counter() - t0)
-
-        uq_eval = run_ensemble_uq_evaluation(
-            ensemble_state,
-            results_dir=method_results_dir,
-            iteration=BENCHMARK_ROUND_INDEX,
-            strategy=run_tag,
-            num_samples=1,
-            sample_index=int(config.benchmark.eval_sample_index),
-            iteration_label=BENCHMARK_ARTIFACT_ITERATION_LABEL,
-            run_structure_diagnostics=True,
-        )
-        if uq_eval is None:
-            raise RuntimeError("Deep ensemble evaluation returned None.")
-        method_metrics = {
-            "epinet_degeneracy": np.nan,
-            "ensemble_member_count": int(len(ensemble_state.members)),
-            "mc_dropout_rate": np.nan,
-        }
-    elif uq_method == UQ_METHOD_MC_DROPOUT:
-        cache_path = method_models_dir / f"{build_artifact_stem('data_cache', run_tag, suffix=artifact_suffix)}.npz"
-        base_model_config_path = method_models_dir / f"{build_artifact_stem('base_model_config', run_tag)}.npz"
-        mc_model_path = method_models_dir / f"{build_artifact_stem('mc_dropout_model', run_tag, suffix=artifact_suffix)}.msgpack"
-
-        t0 = time.perf_counter()
-        mc_state = train_mc_dropout(
-            train_idx=train_idx,
-            val_idx=val_idx,
-            test_idx=test_idx,
-            cache_path=cache_path,
-            model_out_path=mc_model_path,
-            base_model_config_path=base_model_config_path,
-            results_dir=method_results_dir,
-            config=config,
-            raw_data=raw_data,
-        )
-        train_elapsed_sec = float(time.perf_counter() - t0)
-
-        uq_eval = run_mc_dropout_uq_evaluation(
-            mc_state,
-            results_dir=method_results_dir,
-            iteration=BENCHMARK_ROUND_INDEX,
-            strategy=run_tag,
-            num_samples=uq_num_samples,
-            sample_index=int(config.benchmark.eval_sample_index),
-            iteration_label=BENCHMARK_ARTIFACT_ITERATION_LABEL,
-            run_structure_diagnostics=True,
-        )
-        if uq_eval is None:
-            raise RuntimeError("MC Dropout evaluation returned None.")
-        method_metrics = {
-            "epinet_degeneracy": np.nan,
-            "ensemble_member_count": np.nan,
-            "mc_dropout_rate": float(config.mc_dropout.dropout_rate),
-        }
-    else:
-        raise ValueError(f"Unsupported uq_method: {uq_method!r}")
-
-    inference_elapsed_sec = float(uq_eval.inference_elapsed_sec)
-    total_elapsed_sec = float(train_elapsed_sec + inference_elapsed_sec)
-    rl2e = np.asarray(uq_eval.rl2e, dtype=np.float32)
-    full_test_rl2e = (
-        np.asarray(uq_eval.full_test_rl2e, dtype=np.float32)
-        if uq_eval.full_test_rl2e is not None
-        else np.empty((0, rl2e.size), dtype=np.float32)
-    )
-    full_test_rl2e_mean = float(np.nanmean(full_test_rl2e)) if full_test_rl2e.size else float("nan")
-
-    method_results_dir.mkdir(parents=True, exist_ok=True)
-    metrics_npz = method_results_dir / f"{build_artifact_stem('benchmark_metrics', run_tag)}.npz"
-    np.savez(
-        metrics_npz,
-        uq_method=np.array(uq_method),
-        run_tag=np.array(run_tag),
-        rl2e=rl2e,
-        full_test_rl2e=full_test_rl2e,
-        evaluation_time_start_idx=np.array(FORECAST_TIME_START_IDX, dtype=np.int64),
-        train_elapsed_sec=np.array(train_elapsed_sec, dtype=np.float32),
-        inference_elapsed_sec=np.array(inference_elapsed_sec, dtype=np.float32),
-        total_elapsed_sec=np.array(total_elapsed_sec, dtype=np.float32),
-        train_size=np.array(train_idx.size, dtype=np.int64),
-        val_size=np.array(val_idx.size, dtype=np.int64),
-        test_size=np.array(test_idx.size, dtype=np.int64),
-        **seed_manifest(
-            base_seed=int(config.base.seed),
-            epinet_seed=int(config.epinet.seed),
-            split_seed=int(config.reproducibility.split_seed),
-            iteration=BENCHMARK_ROUND_INDEX,
-            train_idx=train_idx,
-            val_idx=val_idx,
-            test_idx=test_idx,
-        ),
-    )
-
-    row = {
-        "uq_method": uq_method,
-        "run_tag": run_tag,
-        "train_size": int(train_idx.size),
-        "val_size": int(val_idx.size),
-        "test_size": int(test_idx.size),
-        "train_elapsed_sec": train_elapsed_sec,
-        "inference_elapsed_sec": inference_elapsed_sec,
-        "total_elapsed_sec": total_elapsed_sec,
-        "full_test_rl2e_mean": full_test_rl2e_mean,
-        "uq_num_samples": uq_num_samples,
-        "first_law_pass_base": uq_eval.first_law_pass_base,
-        "first_law_pass_full": uq_eval.first_law_pass_full,
-        "second_law_pass_base": uq_eval.second_law_pass_base,
-        "second_law_pass_full": uq_eval.second_law_pass_full,
-        "cp_std_enabled": bool(
-            False if getattr(uq_eval, "cp_std_enabled", None) is None else uq_eval.cp_std_enabled
-        ),
-        "cp_std_marginal_violation_mean": float(
-            np.nan
-            if getattr(uq_eval, "cp_std_marginal_violation_mean", None) is None
-            else uq_eval.cp_std_marginal_violation_mean
-        ),
-    }
-    row.update(method_metrics)
-    for dim, value in enumerate(rl2e):
-        row[f"rl2e_dim{dim}"] = float(value)
-
-    append_log(method_results_dir / f"{build_artifact_stem('benchmark_log', run_tag)}.csv", row)
-    return row
-
-
 def main(
     *,
     uq_method: str | None = None,
     run_tag_suffix: str = "",
     cli_args: argparse.Namespace | None = None,
 ) -> None:
+    stage = getattr(cli_args, "stage", None) or "all"
     config = get_config()
     if cli_args is not None:
         config = _apply_overrides(config, cli_args)
 
     runtime = verify_runtime()
-    if len({config.base.seed, config.epinet.seed, config.reproducibility.split_seed, config.reference.seed}) != 1:
+    if stage != "evaluate" and len({config.base.seed, config.epinet.seed, config.reproducibility.split_seed, config.reference.seed}) != 1:
         raise ValueError("Use one configured seed for generation, splitting, and training.")
     uq_method = normalize_uq_method(UQ_METHOD_EPINET if uq_method is None else uq_method)
     run_tag = training_run_tag(
@@ -409,18 +152,11 @@ def main(
         num_train_trajectories=int(config.base.num_train_trajectories),
         epistemic_idx_distribution=config.epinet.epistemic_idx_distribution,
     )
-
-    reference = validate_reference(DATA_DIR, config.reference)
-    raw_data = load_raw_trajectories(DATA_DIR)
-    train_idx, val_idx, test_idx = _split_dataset(
-        raw_data,
-        train_count=config.base.num_train_trajectories,
-        split_seed=config.reproducibility.split_seed,
-    )
-    print(
-        "Trajectory split counts: "
-        f"train={int(train_idx.size)}, val={int(val_idx.size)}, test={int(test_idx.size)}"
-    )
+    if getattr(cli_args, "released_checkpoint", False):
+        output = None if cli_args.output_root is None else cli_args.output_root / "results" / run_tag
+        evaluate_released(artifact_method_dir_name(uq_method), config.epinet.epistemic_idx_distribution,
+                          output=output, samples=cli_args.uq_num_samples)
+        return
 
     output_root = getattr(cli_args, "output_root", None)
     models_root = MODELS_DIR if output_root is None else Path(output_root) / "models"
@@ -430,22 +166,65 @@ def main(
     benchmark_results_dir = results_root / train_folder
     method_results_dir = benchmark_results_dir / artifact_method_dir_name(uq_method)
 
+    checkpoints = RunCheckpoint(method_models_dir, run_tag, config)
+    if stage == "evaluate":
+        checkpoints = checkpoints.read(
+            samples=cli_args.uq_num_samples,
+            calibrate=cli_args.cp_std_enabled,
+            alpha=cli_args.cp_std_alpha,
+        )
+        config = checkpoints.config
+
+    reference = validate_reference(DATA_DIR, config.reference)
+    if stage == "evaluate":
+        state, cache = restore_run(artifact_method_dir_name(uq_method), checkpoints)
+        train_idx, val_idx, test_idx = cache.train_idx, cache.val_idx, cache.test_idx
+    else:
+        raw_data = load_raw_trajectories(DATA_DIR)
+        train_idx, val_idx, test_idx = _split_dataset(
+            raw_data,
+            train_count=config.base.num_train_trajectories,
+            split_seed=config.reproducibility.split_seed,
+        )
+        print(
+            "Trajectory split counts: "
+            f"train={int(train_idx.size)}, val={int(val_idx.size)}, test={int(test_idx.size)}"
+        )
+
     method_models_dir.mkdir(parents=True, exist_ok=True)
     method_results_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = method_results_dir / f"{run_tag}_manifest.json"
+    if stage == "train" and manifest_path.exists():
+        raise FileExistsError(manifest_path)
     if manifest_path.exists():
         verify_completed_run(manifest_path, dataset_sha256=reference["dataset_sha256"], config=asdict(config))
         print(f"Verified completed run: {manifest_path}")
         return
-    manifest = {"status": "running", "run_tag": run_tag, "config": asdict(config), "runtime": runtime,
-                "dataset_sha256": reference["dataset_sha256"], "source_sha256": source_hashes(),
-                "automatic_continuation": False, "automatic_retry": False}
-    write_json(manifest_path, manifest)
+    manifest = None
+    if stage != "train":
+        manifest = {
+            "status": "running", "run_tag": run_tag, "config": asdict(config), "runtime": runtime,
+            "dataset_sha256": reference["dataset_sha256"], "source_sha256": source_hashes(),
+            "automatic_continuation": False, "automatic_retry": False,
+        }
+        write_json(manifest_path, manifest)
     try:
-        row = _run_single_method(
-            config=config, uq_method=uq_method, run_tag=run_tag, raw_data=raw_data,
-            train_idx=train_idx, val_idx=val_idx, test_idx=test_idx,
-            method_models_dir=method_models_dir, method_results_dir=method_results_dir,
+        if stage == "evaluate":
+            train_elapsed = checkpoints.seconds
+        else:
+            checkpoints.clear()
+            state, train_elapsed = train_method(
+                config=config, uq_method=uq_method, run_tag=run_tag, raw_data=raw_data,
+                train_idx=train_idx, val_idx=val_idx, test_idx=test_idx,
+                method_models_dir=method_models_dir, method_results_dir=method_results_dir,
+            )
+            checkpoints.write(train_elapsed)
+        if stage == "train":
+            print(f"Saved trained checkpoint: {checkpoints.path}")
+            return
+        row = evaluate_method(
+            config=config, uq_method=uq_method, run_tag=run_tag, state=state, train_elapsed_sec=train_elapsed,
+            train_idx=train_idx, val_idx=val_idx, test_idx=test_idx, method_results_dir=method_results_dir,
         )
         count = config.ensemble.num_members if uq_method == UQ_METHOD_DEEP_ENSEMBLE else config.benchmark.uq_num_samples
         samples = verify_samples(method_results_dir / f"{run_tag}_samples", sample_count=count,
@@ -462,15 +241,133 @@ def main(
         manifest["artifact_sha256"].update(samples["sample_files"])
         write_json(manifest_path, manifest)
     except BaseException as exc:
-        manifest.update(status="failed", error=f"{type(exc).__name__}: {exc}")
-        write_json(manifest_path, manifest)
+        if manifest is not None:
+            manifest.update(status="failed", error=f"{type(exc).__name__}: {exc}")
+            write_json(manifest_path, manifest)
         raise
     print(f"Completed benchmark run for uq_method={uq_method}, run_tag={run_tag}")
     print(f"Model artifacts directory: {method_models_dir}")
     print(f"Results directory: {method_results_dir}")
 
 
-if __name__ == "__main__":
+METHODS = (
+    ("spenns", "half_normal"),
+    ("spenns", "uniform"),
+    ("spenns", "exponential"),
+    ("mc_dropout", None),
+    ("deep_ensemble", None),
+)
+
+
+def method_plan() -> list[dict]:
+    config = get_config()
+    plans = []
+    for method, distribution in METHODS:
+        cfg = (
+            config
+            if distribution is None
+            else replace(
+                config,
+                epinet=replace(config.epinet, epistemic_idx_distribution=distribution),
+            )
+        )
+        tag = f"{method}_ntrain{config.base.num_train_trajectories}"
+        if distribution is not None:
+            tag += f"_{distribution}"
+        command = [sys.executable, "-m", "spenns.experiments.nonlinear_oscillator.run", "--uq-method", method]
+        if distribution is not None:
+            command += ["--epistemic-idx-distribution", distribution]
+        plans.append(
+            {
+                "method": method,
+                "distribution": distribution,
+                "run_tag": tag,
+                "command": command,
+                "config": asdict(cfg),
+                "manifest": str(RESULTS_DIR / "60_train_traj" / method / f"{tag}_manifest.json"),
+            }
+        )
+    return plans
+
+
+def prepare() -> dict:
+    config = get_config()
+    reference = validate_reference(DATA_DIR, config.reference)
+    preparation = json.loads((DATA_DIR / "preparation.json").read_text())
+    if preparation["status"] != "complete" or preparation["dataset_sha256"] != reference["dataset_sha256"]:
+        raise ValueError("Run python -m spenns.experiments.nonlinear_oscillator.data.generate_data --prepare first.")
+    plans = method_plan()
+    for plan in plans:
+        manifest_path = Path(plan["manifest"])
+        plan["status"] = "pending"
+        if manifest_path.exists():
+            manifest = verify_completed_run(
+                manifest_path, dataset_sha256=reference["dataset_sha256"], config=plan["config"]
+            )
+            plan["status"] = manifest["status"]
+    report = {
+        "status": "prepared",
+        "example": "nonlinear oscillator",
+        "full_method_results_status": "complete" if all(p["status"] == "complete" for p in plans) else "pending",
+        "automatic_continuation": False,
+        "automatic_retry": False,
+        "dataset_sha256": reference["dataset_sha256"],
+        "source_sha256": source_hashes(),
+        "seed": config.base.seed,
+        "model_dtype": "float32",
+        "gpu": 0,
+        "methods": plans,
+        "required_outputs": [
+            "all 40 test trajectory RL2E",
+            "50 calibration trajectories for CP-STD",
+            "all raw realizations and checkpoint hashes",
+            "95 percent marginal coverage",
+            "full-trajectory energy score",
+            "component CRPS",
+            "training and inference timings",
+            "representative trajectory comparisons",
+            "test-error distributions",
+            "separately labeled algebraic and physical-reference diagnostics",
+        ],
+        "diagnostic_scope": "The retained N-GENNs algebraic checks do not establish physical energy conservation.",
+    }
+    write_json(ARTIFACT_ROOT / "workflow.json", report)
+    return report
+
+
+def comparison_main(argv=None) -> None:
+    parser = argparse.ArgumentParser(
+        prog="comparison.py", description="Prepare, run, and report the five-method nonlinear oscillator comparison."
+    )
+    parser.add_argument("--stage", choices=("prepare", "run", "report"), default="prepare")
+    args = parser.parse_args(argv)
+    plan = prepare()
+    if args.stage == "run":
+        env = comparison_environment()
+        for method in plan["methods"]:
+            if method["status"] != "complete":
+                subprocess.run(method["command"], env=env, check=True)
+        plan = prepare()
+    if args.stage == "report":
+        if plan["full_method_results_status"] != "complete":
+            pending = [p["run_tag"] for p in plan["methods"] if p["status"] != "complete"]
+            raise RuntimeError(f"Full comparison is incomplete: {pending}")
+        subprocess.run([sys.executable, "-m", "spenns.experiments.nonlinear_oscillator.evaluation.scoring_rules"], check=True)
+        subprocess.run(
+            [sys.executable, "-m", "spenns.plot", "--experiment", "nonlinear_oscillator"], check=True
+        )
+    print(
+        json.dumps(
+            {"status": plan["status"], "methods": {p["run_tag"]: p["status"] for p in plan["methods"]}}, indent=2
+        )
+    )
+
+
+if __spec__ is not None and __spec__.name == f"{__package__}.comparison":
+    main = comparison_main
+    if __name__ == "__main__":
+        main()
+elif __name__ == "__main__":
     from spenns.run_uq import main as run_experiment
 
     raise SystemExit(run_experiment(experiment="nonlinear_oscillator"))

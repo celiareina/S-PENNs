@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-import hashlib
+from math import ceil
 from pathlib import Path
 
 import numpy as np
+
+from spenns.uq.artifacts import matches_npz_metadata
 
 try:
     import jax
@@ -20,6 +22,11 @@ except Exception:  # pragma: no cover - exercised through NumPy fallback in test
 CP_STD_CACHE_VERSION = 3
 
 
+def conformal_rank(n: int, alpha: float) -> int:
+    """Return the one-based split-conformal order statistic before bounds checks."""
+    return ceil((n + 1) * (1 - alpha))
+
+
 def _validate_alpha(alpha: float) -> float:
     alpha = float(alpha)
     if not (0.0 < alpha < 1.0):
@@ -27,12 +34,12 @@ def _validate_alpha(alpha: float) -> float:
     return alpha
 
 
-def _conformal_rank(n: int, alpha: float) -> int:
+def _checked_conformal_rank(n: int, alpha: float) -> int:
     n = int(n)
     if n < 1:
         raise ValueError("scores axis must have at least one element.")
 
-    rank = int(np.ceil((n + 1) * (1.0 - float(alpha))))
+    rank = conformal_rank(n, float(alpha))
     if rank > n:
         min_samples = int(np.ceil((1.0 / float(alpha)) - 1.0))
         min_alpha = 1.0 / float(n + 1)
@@ -46,7 +53,7 @@ def _conformal_rank(n: int, alpha: float) -> int:
 
 def _conformal_rank_indices(n: int, alpha_levels: np.ndarray) -> np.ndarray:
     return np.asarray(
-        [_conformal_rank(n, float(alpha)) - 1 for alpha in alpha_levels],
+        [_checked_conformal_rank(n, float(alpha)) - 1 for alpha in alpha_levels],
         dtype=np.int64,
     )
 
@@ -101,36 +108,6 @@ def reduce_rollout_mean_std(
     return np.asarray(mean, dtype=np.float32), np.asarray(std, dtype=np.float32)
 
 
-def array_tree_fingerprint(tree) -> np.ndarray:
-    hasher = hashlib.blake2b(digest_size=16)
-    leaves = jax.tree_util.tree_leaves(tree) if _HAS_JAX else _tree_leaves(tree)
-    for leaf in leaves:
-        if leaf is None:
-            continue
-        arr = np.asarray(leaf)
-        if arr.dtype.hasobject:
-            raise ValueError("Cannot fingerprint object-dtype arrays.")
-        arr = np.ascontiguousarray(arr)
-        hasher.update(str(arr.shape).encode("utf-8"))
-        hasher.update(str(arr.dtype).encode("utf-8"))
-        hasher.update(arr.view(np.uint8).tobytes())
-    return np.array(hasher.hexdigest())
-
-
-def _tree_leaves(tree) -> list:
-    if isinstance(tree, Mapping):
-        leaves = []
-        for key in sorted(tree):
-            leaves.extend(_tree_leaves(tree[key]))
-        return leaves
-    if isinstance(tree, (list, tuple)):
-        leaves = []
-        for value in tree:
-            leaves.extend(_tree_leaves(value))
-        return leaves
-    return [tree]
-
-
 def make_cp_std_cache_metadata(**metadata) -> dict[str, np.ndarray]:
     out = {}
     for key, value in metadata.items():
@@ -149,11 +126,8 @@ def load_cp_std_artifact_cache(
         return None
 
     with np.load(artifact_path, allow_pickle=False) as data:
-        for key, expected in expected_metadata.items():
-            if key not in data.files:
-                return None
-            if not np.array_equal(np.asarray(data[key]), np.asarray(expected)):
-                return None
+        if not matches_npz_metadata(data, expected_metadata):
+            return None
         return {key: np.asarray(data[key]) for key in data.files}
 
 
@@ -181,7 +155,7 @@ def conformal_quantile(scores, alpha: float, axis=0):
         flat = arr.reshape(-1)
         if not np.isfinite(flat).all():
             raise ValueError("scores contain non-finite values.")
-        k = _conformal_rank(flat.size, alpha)
+        k = _checked_conformal_rank(flat.size, alpha)
         part = np.partition(flat, kth=k - 1)
         return np.asarray(part[k - 1], dtype=np.float32)
 
@@ -195,7 +169,7 @@ def conformal_quantile(scores, alpha: float, axis=0):
     if not np.isfinite(arr).all():
         raise ValueError("scores contain non-finite values.")
 
-    k = _conformal_rank(n, alpha)
+    k = _checked_conformal_rank(n, alpha)
     part = np.partition(arr, kth=k - 1, axis=axis)
     return np.take(part, indices=k - 1, axis=axis)
 

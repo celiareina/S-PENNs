@@ -2,18 +2,31 @@
 
 from __future__ import annotations
 
-import re
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
 import numpy as np
-from spenns.uq.artifacts import build_artifact_stem, discover_uq_result_artifacts, parse_uq_result_name
+from spenns.uq.artifacts import (
+    build_artifact_stem,
+    discover_uq_result_artifacts,
+    parse_result_tag as parse_artifact_tag,
+)
 
 
 PREDICTION_ONLY_REPLOT_METHODS = {"deep_ensemble", "mc_dropout"}
-BENCHMARK_TRAIN_COUNT_RE = re.compile(r"(?:^|_)ntrain\d+(?:_|$)")
-EPINET_BENCHMARK_STRATEGY_RE = re.compile(
-    r"^(?:epinet|spenns)_ntrain\d+_(half_normal|uniform|exponential|normal)(?:_|$)"
+BASELINE_METHOD_ALIASES = {
+    "ensemble": "deep_ensemble",
+    "deep_ensemble": "deep_ensemble",
+    "mc_dropout": "mc_dropout",
+    "epinet": "epinet",
+    "spenns": "epinet",
+}
+EPINET_DISTRIBUTION_TOKENS = (
+    ("half", "normal"),
+    ("uniform",),
+    ("exponential",),
+    ("normal",),
 )
 
 
@@ -33,11 +46,6 @@ def safe_float(value: Any, default: float) -> float:
         return default
 
 
-def load_npz(path: Path) -> dict[str, np.ndarray]:
-    with np.load(path, allow_pickle=False) as data:
-        return {key: data[key] for key in data.files}
-
-
 def decode_plot_path(raw_value: Any, *, parent_dir: Path, fallback: Path) -> Path:
     if raw_value is None:
         return fallback
@@ -54,38 +62,9 @@ def decode_plot_path(raw_value: Any, *, parent_dir: Path, fallback: Path) -> Pat
     return (parent_dir / candidate).resolve()
 
 
-def validate_new_benchmark_result_tag(
-    *,
-    method: str,
-    strategy: str,
-    iter_suffix: str,
-    path: Path,
-) -> None:
-    if BENCHMARK_TRAIN_COUNT_RE.search(strategy) is None:
-        return
-    if iter_suffix:
-        raise ValueError(
-            f"{path.name} does not follow the new benchmark naming convention. "
-            "Benchmark result filenames must not include an _iter_* suffix."
-        )
-    if method == "epinet" and EPINET_BENCHMARK_STRATEGY_RE.match(strategy) is None:
-        raise ValueError(
-            f"{path.name} does not follow the new benchmark naming convention. "
-            "Benchmark S-PENNs strategies must include the explicit distribution tag, "
-            "for example spenns_ntrain50_normal."
-        )
-
-
 def parse_result_tag(uq_results_path: Path) -> tuple[str, str, str]:
-    method, strategy, iter_suffix = parse_uq_result_name(uq_results_path)
-    method_text = str(method)
-    validate_new_benchmark_result_tag(
-        method=method_text,
-        strategy=strategy,
-        iter_suffix=iter_suffix,
-        path=uq_results_path,
-    )
-    return method_text, strategy, iter_suffix
+    tag = parse_artifact_tag(uq_results_path)
+    return str(tag.method), tag.strategy, tag.iter_suffix
 
 
 def artifact_with_optional_suffix(
@@ -99,6 +78,100 @@ def artifact_with_optional_suffix(
     return uq_results_path.with_name(
         f"{build_artifact_stem(prefix, strategy, suffix=iter_suffix)}.{extension}"
     )
+
+
+def normalize_baseline_method(method: str) -> str:
+    return BASELINE_METHOD_ALIASES.get(method, method)
+
+
+def baseline_pairing_strategy_key(*, method: str, strategy: str) -> str:
+    normalized_method = normalize_baseline_method(method)
+    candidate_prefixes = [f"{normalized_method}_"]
+    if method != normalized_method:
+        candidate_prefixes.append(f"{method}_")
+    if normalized_method == "epinet":
+        candidate_prefixes.append("spenns_")
+    for prefix in candidate_prefixes:
+        if strategy.startswith(prefix):
+            strategy_key = strategy[len(prefix):]
+            if normalized_method == "epinet":
+                return strip_epinet_distribution_from_strategy_key(strategy_key)
+            return strategy_key
+    return strategy
+
+
+def strip_epinet_distribution_from_strategy_key(strategy_key: str) -> str:
+    tokens = [token for token in str(strategy_key).split("_") if token]
+    for distribution_tokens in EPINET_DISTRIBUTION_TOKENS:
+        dist_len = len(distribution_tokens)
+        for idx in range(len(tokens) - dist_len + 1):
+            if tuple(tokens[idx : idx + dist_len]) != distribution_tokens:
+                continue
+            reduced_tokens = tokens[:idx] + tokens[idx + dist_len:]
+            return "_".join(reduced_tokens)
+    return strategy_key
+
+
+def is_field_mode_data(uq_data: dict[str, np.ndarray]) -> bool:
+    return ("n_nodes" in uq_data) and ("n_cells" in uq_data)
+
+
+def decode_existing_plot_paths(
+    *,
+    uq_results_path: Path,
+    uq_data: dict[str, np.ndarray],
+    method: str,
+    strategy: str,
+    iter_suffix: str,
+) -> tuple[Path, Path, Path]:
+    fallback_combined = artifact_with_optional_suffix(
+        uq_results_path,
+        prefix=f"{method}_uq_results",
+        strategy=strategy,
+        iter_suffix=iter_suffix,
+        extension="png",
+    )
+    fallback_pred = artifact_with_optional_suffix(
+        uq_results_path,
+        prefix=f"{method}_uq_predictions",
+        strategy=strategy,
+        iter_suffix=iter_suffix,
+        extension="png",
+    )
+    fallback_cov = artifact_with_optional_suffix(
+        uq_results_path,
+        prefix=f"{method}_coverage_vs_target",
+        strategy=strategy,
+        iter_suffix=iter_suffix,
+        extension="png",
+    )
+    combined_output = decode_plot_path(
+        uq_data.get("plot_output_path"),
+        parent_dir=uq_results_path.parent,
+        fallback=fallback_combined,
+    )
+    prediction_output = decode_plot_path(
+        uq_data.get("plot_prediction_path"),
+        parent_dir=uq_results_path.parent,
+        fallback=fallback_pred,
+    )
+    coverage_output = decode_plot_path(
+        uq_data.get("plot_coverage_path"),
+        parent_dir=uq_results_path.parent,
+        fallback=fallback_cov,
+    )
+    return combined_output, prediction_output, coverage_output
+
+
+def unique_resolved_paths(paths: Iterable[Path]) -> list[Path]:
+    return list(dict.fromkeys(path.resolve() for path in paths))
+
+
+def comparison_output_path(uq_results_paths: tuple[Path, ...], filename: str) -> Path:
+    common_parent = uq_results_paths[0].parent.parent
+    if all(path.parent.parent == common_parent for path in uq_results_paths[1:]):
+        return common_parent / filename
+    return uq_results_paths[0].parent / filename
 
 
 def uses_prediction_only_replot(method: str) -> bool:
