@@ -99,7 +99,21 @@ This data was produced by University of Pennsylvania under Army Research Office 
 
 ## Citation
 
-TBD upon publication in CMAME.
+Please cite the following paper if you use this repository.
+
+Zequn He and Celia Reina (2027). Structure-preserving uncertainty quantification for GENERIC dynamics. *Computer Methods in Applied Mechanics and Engineering*, 465, 119628. [DOI](https://doi.org/10.1016/j.cma.2026.119628)
+
+```bibtex
+@article{he2027spenns,
+  author  = {He, Zequn and Reina, Celia},
+  title   = {Structure-preserving uncertainty quantification for {GENERIC} dynamics},
+  journal = {Computer Methods in Applied Mechanics and Engineering},
+  year    = {2027},
+  volume  = {465},
+  pages   = {119628},
+  doi     = {10.1016/j.cma.2026.119628}
+}
+```
 
 ## License
 
