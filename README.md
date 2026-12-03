@@ -47,7 +47,17 @@ The bundled baseline library and observation files for the inverse problems come
 
 ## Funding Acknowledgment & Government Rights
 
+### Publication Notice
+
 Research was sponsored by the Army Research Office and was accomplished under Grant Number W911NF-23-1-0230. The views and conclusions contained in this document are those of the authors and should not be interpreted as representing the official policies, either expressed or implied, of the Army Research Office or the U.S. Government. The U.S. Government is authorized to reproduce and distribute reprints for Government purposes notwithstanding any copyright notation herein.
+
+### Software Release Notice
+
+For software developed by the University of Pennsylvania under Army Research Office Award W911NF-23-1-0230, the Army Research Office retains irrevocable, nonexclusive, royalty-free rights to use, reproduce, and publish the software for federal purposes. It may authorize others to exercise those rights under [2 CFR 200.315(b)](https://www.ecfr.gov/current/title-2/section-200.315).
+
+### Data Release Notice
+
+For data produced by the University of Pennsylvania under the same award, the U.S. Government may obtain and use the data, including by reproducing or publishing them. It may also authorize others to receive and use those data for federal purposes under [2 CFR 200.315(d)](https://www.ecfr.gov/current/title-2/section-200.315).
 
 ## Citation
 
